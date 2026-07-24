@@ -112,7 +112,7 @@ body {
     position: absolute; bottom: -10px; left: 10%; width: 80%; height: 20px;
     background: rgba(0,0,0,0.2); filter: blur(10px); border-radius: 50%;
 }
-.wheel-wrapper { position: relative; width: 100%; aspect-ratio: 1; }
+.wheel-wrapper { position: relative; width: 100%; aspect-ratio: 1; will-change: transform; }
 
 .pointer-wrapper {
     position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
@@ -129,6 +129,8 @@ body {
 #wheelCanvas {
     width: 100%; height: 100%; border-radius: 50%; display: block;
     box-shadow: var(--shadow-inner);
+    will-change: transform;
+    transform: translateZ(0);
 }
 
 .wheel-center-btn {
@@ -182,13 +184,13 @@ body {
     100% { transform: scale(1.06); text-shadow: 0 0 8px rgba(255,255,255,0.9); }
 }
 
-/* Pulsing neon aura for the wheel during spin */
-.wheel-wrapper.spinning {
+/* Pulsing neon aura for the wheel during spin — using box-shadow on the border (cheaper than filter) */
+.wheel-wrapper.spinning .wheel-border {
     animation: wheelPulse 2s infinite ease-in-out;
 }
 @keyframes wheelPulse {
-    0%, 100% { filter: drop-shadow(0 0 15px rgba(214, 175, 55, 0.25)); }
-    50% { filter: drop-shadow(0 0 35px rgba(214, 175, 55, 0.65)); }
+    0%, 100% { box-shadow: 0 10px 25px rgba(0,0,0,0.2), inset 0 -4px 8px rgba(0,0,0,0.1), 0 0 18px rgba(214, 175, 55, 0.2); }
+    50% { box-shadow: 0 10px 25px rgba(0,0,0,0.2), inset 0 -4px 8px rgba(0,0,0,0.1), 0 0 38px rgba(214, 175, 55, 0.55); }
 }
 
 /* State 2: Form */
@@ -283,41 +285,28 @@ form { width: 100%; text-align: left; }
    PREMIUM GAMING VICTORY STYLES (NEW)
    ========================================== */
 
-/* Premium Winner Showcase Card */
+/* Premium Winner Showcase Card — elegant gold, no rainbow chaos */
 .premium-win-card {
-    background: linear-gradient(135deg, #181715 0%, #0d0d0c 100%) !important;
-    border: 3px solid transparent !important;
-    border-image: linear-gradient(45deg, #FFD700, #FFA500, #FF3B30, #00F2FE, #FFD700) 1 !important;
-    animation: borderGlow 4s infinite linear, cardPulse 1.6s infinite alternate ease-in-out !important;
-    box-shadow: 0 0 35px rgba(214, 175, 55, 0.45), inset 0 0 15px rgba(255,255,255,0.05) !important;
+    background: linear-gradient(135deg, #18160e 0%, #0e0c07 100%) !important;
+    border: 2px solid rgba(212, 175, 55, 0.7) !important;
+    box-shadow: 0 0 22px rgba(212, 175, 55, 0.25), inset 0 0 12px rgba(255,255,255,0.03) !important;
     position: relative;
     overflow: hidden;
 }
 
-@keyframes borderGlow {
-    0% { border-image-source: linear-gradient(0deg, #FFD700, #FFA500, #FF3B30, #00F2FE, #FFD700); }
-    100% { border-image-source: linear-gradient(360deg, #FFD700, #FFA500, #FF3B30, #00F2FE, #FFD700); }
-}
-
-@keyframes cardPulse {
-    0% { transform: scale(1); }
-    100% { transform: scale(1.03); }
-}
-
-/* Premium Card shine sweep overlay */
+/* Subtle single-color shine sweep — much less aggressive */
 .premium-win-card::before {
     content: '';
     position: absolute;
-    top: -50%; left: -50%; width: 200%; height: 200%;
-    background: linear-gradient(45deg, transparent 45%, rgba(255, 215, 0, 0.15) 50%, transparent 55%);
-    transform: rotate(-45deg);
-    animation: shineSweep 3.5s infinite ease-in-out;
+    top: 0; left: -100%; width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.08), transparent);
+    animation: shineSweep 4s infinite ease-in-out;
     pointer-events: none;
 }
 
 @keyframes shineSweep {
-    0% { transform: translate(-30%, -30%) rotate(-45deg); }
-    100% { transform: translate(30%, 30%) rotate(-45deg); }
+    0% { left: -100%; }
+    100% { left: 160%; }
 }
 
 /* Floating Premium Winner Badge */

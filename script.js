@@ -86,6 +86,7 @@ let pointerVelocity = 0;
 let ledOffset = 0;
 let particles = [];
 let audioCtx = null;
+let lastTickTime = 0;
 
 document.addEventListener("DOMContentLoaded", () => {
     applyTheme();
@@ -463,13 +464,12 @@ function updatePhysics() {
                 grad.addColorStop(0, '#ffffff');
                 grad.addColorStop(0.3, THEMES[CONFIG.theme].css['--gold'] || '#D4AF37');
                 grad.addColorStop(1, '#8a6f27');
-                ctx.shadowBlur = 1.5;
-                ctx.shadowColor = 'rgba(0,0,0,0.4)';
+                ctx.shadowBlur = 0;
             }
             
             ctx.fillStyle = grad;
             ctx.fill();
-            ctx.shadowBlur = 0;
+            if (isHittingPointer) ctx.shadowBlur = 0;
         }
         
         // D. Draw and update sparks
