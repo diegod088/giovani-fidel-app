@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FidelUp - Ruleta de Premios</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <div class="app-background">
+        <div class="blob shape-1"></div>
+        <div class="blob shape-2"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Logo Header -->
+        <header class="header">
+            <div class="logo-box">
+                <span class="logo-initial" id="dyn-logo-initial">.</span>
+            </div>
+            <h1 class="logo-text" id="dyn-brand-name">Cargando...</h1>
+            <p class="brand-subtitle" id="dyn-brand-subtitle">CARGANDO...</p>
+        </header>
+
+        <!-- Main Glass Card -->
+        <main class="glass-card">
+            
+            <!-- STATE 1: Roulette -->
+            <div id="state-roulette" class="state-view active">
+                <h2 class="card-title">Gira e <span class="highlight">Vinci</span> 🎁</h2>
+                <p class="card-desc">Fai girare la ruota della fortuna. Abbiamo un regalo garantito riservato a te!</p>
+                
+                <div class="wheel-stage">
+                    <div class="wheel-shadow"></div>
+                    
+                    <div class="wheel-wrapper" id="wheel-wrapper">
+                        <!-- Puntero superior SVG -->
+                        <div class="pointer-wrapper">
+                            <svg width="36" height="46" viewBox="0 0 36 46" fill="none" xmlns="http://www.w3.org/2000/svg" class="pointer-svg" id="dyn-pointer">
+                                <!-- Colors controlled via CSS vars -->
+                                <path d="M18 46L2 14C-1 8 3 0 18 0C33 0 37 8 34 14L18 46Z" fill="var(--accent-primary)" stroke="var(--bg-main)" stroke-width="3"/>
+                                <circle cx="18" cy="14" r="4" fill="var(--bg-main)"/>
+                            </svg>
+                        </div>
+                                              <div class="wheel-border">
+                            <canvas id="wheelCanvas" width="320" height="320"></canvas>
+                            <canvas id="overlayCanvas" width="320" height="320" style="position: absolute; top: 10px; left: 10px; width: calc(100% - 20px); height: calc(100% - 20px); pointer-events: none; z-index: 10;"></canvas>
+                        </div>
+
+                        <!-- Botón central 3D -->
+                        <button class="wheel-center-btn" id="spin-btn">
+                            <span class="btn-inner">GIRA</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATE 2: Form -->
+            <div id="state-form" class="state-view hidden">
+                <div class="prize-showcase" id="won-prize-card">
+                    <div id="premium-badge-container" class="hidden">
+                        <span class="premium-badge">🏆 PREMIO PREMIUM 🏆</span>
+                    </div>
+                    <div class="prize-sparkle" id="won-prize-sparkle">✨</div>
+                    <p class="prize-pretitle" id="won-prize-pretitle">HAI VINTO</p>
+                    <h3 class="prize-title" id="won-prize-text">...</h3>
+                </div>
+                
+                <p class="form-desc">Completa i dettagli qui sotto per sbloccare il tuo premio. Ti invieremo il codice via email.</p>
+                
+                <form id="lead-form">
+                    <div class="input-group">
+                        <input type="text" id="input-name" required placeholder=" ">
+                        <label>Il tuo nome</label>
+                    </div>
+                    <div class="input-group">
+                        <input type="email" id="input-email" required placeholder=" ">
+                        <label>Indirizzo Email</label>
+                    </div>
+                    <div class="input-group">
+                        <input type="tel" id="input-phone" placeholder=" ">
+                        <label>WhatsApp (Opzionale)</label>
+                    </div>
+                    
+                    <label class="custom-checkbox">
+                        <input type="checkbox" id="consent" required>
+                        <span class="checkmark"></span>
+                        <span class="checkbox-text" id="dyn-consent-text">Acconsento a ricevere novità e sconti esclusivi.</span>
+                    </label>
+ 
+                    <button type="submit" class="primary-btn">
+                        Ottieni il Codice <span class="arrow">&rarr;</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- STATE 3: Success / Coupon -->
+            <div id="state-success" class="state-view hidden">
+                <div class="success-illustration">
+                    <div class="success-circle" id="success-circle-icon">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    </div>
+                </div>
+                <h2 class="card-title" id="success-title">Premio Sbloccato!</h2>
+                <p class="card-desc">Mostra questo schermo in cassa o usa il codice qui sotto per il tuo próximo acquisto.</p>
+                
+                <div class="ticket" id="success-ticket">
+                    <div class="ticket-holes top"></div>
+                    <div class="ticket-content">
+                        <p class="ticket-label">CODICE SCONTO</p>
+                        <h3 class="ticket-code" id="coupon-code-display">...</h3>
+                        <p class="ticket-desc" id="coupon-desc-display">...</p>
+                    </div>
+                    <div class="ticket-holes bottom"></div>
+                </div>
+                
+                <button class="secondary-btn" onclick="window.location.reload()">Chiudi</button>
+            </div>
+
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
