@@ -397,3 +397,76 @@ form { width: 100%; text-align: left; }
     color: #cccccc !important;
 }
 
+/* ==========================================
+   RESPONSIVE MÓVIL (prioridad — viene de QR)
+   ========================================== */
+
+/* Smartphones normales (≤ 480px) */
+@media (max-width: 480px) {
+    .app-container { padding: 12px; }
+
+    .glass-card {
+        padding: 24px 16px;
+        border-radius: 20px;
+    }
+
+    .header { margin-bottom: 16px; }
+
+    .logo-box {
+        width: 38px; height: 38px;
+        font-size: 20px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+    }
+
+    .logo-text { font-size: 20px; }
+    .brand-subtitle { font-size: 10px; letter-spacing: 2px; }
+
+    .card-title { font-size: 22px; margin-bottom: 6px; }
+    .card-desc { font-size: 13px; margin-bottom: 16px; }
+
+    /* Ruleta más compacta */
+    .wheel-stage { max-width: 280px; margin: 10px auto 6px; }
+
+    /* Botón central aún fácil de tocar */
+    .wheel-center-btn { width: 64px; height: 64px; }
+    .btn-inner { font-size: 11px; }
+    .pointer-wrapper { top: -16px; }
+
+    /* Formulario */
+    .prize-showcase { padding: 14px; margin-bottom: 16px; }
+    .prize-title { font-size: 20px; }
+    .form-desc { font-size: 12px; margin-bottom: 16px; }
+    .input-group { margin-bottom: 14px; }
+
+    /* font-size 16px evita el zoom automático en iOS al hacer focus */
+    .input-group input { padding: 14px 14px 10px; font-size: 16px; }
+    .input-group label { left: 14px; top: 12px; font-size: 13px; }
+
+    .primary-btn { padding: 15px; font-size: 15px; }
+    .custom-checkbox { margin-bottom: 18px; }
+    .checkbox-text { font-size: 11px; }
+
+    /* Ticket */
+    .ticket { margin: 16px 0; }
+    .ticket-code { font-size: 26px; }
+    .ticket-desc { font-size: 13px; }
+    .success-circle { width: 64px; height: 64px; }
+    .secondary-btn { padding: 12px; font-size: 13px; }
+}
+
+/* Pantallas muy pequeñas (≤ 360px — iPhone SE, Galaxy A, etc.) */
+@media (max-width: 360px) {
+    .wheel-stage { max-width: 240px; }
+    .card-title { font-size: 20px; }
+    .wheel-center-btn { width: 56px; height: 56px; }
+    .ticket-code { font-size: 22px; letter-spacing: 1px; }
+}
+
+/* Altura corta (landscape o pantallas bajas) */
+@media (max-height: 700px) {
+    .header { margin-bottom: 10px; }
+    .glass-card { padding: 18px 16px; }
+    .wheel-stage { margin: 6px auto 4px; }
+    .card-desc { margin-bottom: 10px; }
+}
