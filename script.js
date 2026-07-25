@@ -53,14 +53,14 @@ const CONFIG = {
 
     // 4. PREMIOS (número par recomendado)
     prizes: [
-        { text: "10% Descuento" },
-        { text: "Corte Gratis", isPremium: true },
-        { text: "10% Descuento" },
-        { text: "Corte Gratis", isPremium: true },
-        { text: "10% Descuento" },
-        { text: "Corte Gratis", isPremium: true },
-        { text: "10% Descuento" },
-        { text: "Corte Gratis", isPremium: true }
+        { text: "10% Sconto" },
+        { text: "Taglio Gratis", isPremium: true },
+        { text: "10% Sconto" },
+        { text: "Taglio Gratis", isPremium: true },
+        { text: "10% Sconto" },
+        { text: "Taglio Gratis", isPremium: true },
+        { text: "10% Sconto" },
+        { text: "Taglio Gratis", isPremium: true }
     ],
     
     // REGLA LEGAL: Índice del premio que siempre gana (0 a 7)
@@ -68,7 +68,7 @@ const CONFIG = {
 
     // 5. CUPÓN FINAL
     couponPrefix: "GATSBY",
-    couponDescription: "Muestra este código en caja en tu próxima visita."
+    couponDescription: "Mostra questo codice in cassa al tuo prossimo taglio."
 };
 
 
@@ -124,7 +124,7 @@ function populateData() {
     document.getElementById('dyn-logo-initial').innerText = CONFIG.businessLogo;
     document.getElementById('dyn-brand-name').innerText = CONFIG.businessName;
     document.getElementById('dyn-brand-subtitle').innerText = CONFIG.businessSubtitle;
-    document.getElementById('dyn-consent-text').innerText = `Acepto recibir noticias y descuentos exclusivos de ${CONFIG.businessName}. (Puedes darte de baja en cualquier momento)`;
+    document.getElementById('dyn-consent-text').innerText = `Acconsento a ricevere novità e sconti esclusivi da ${CONFIG.businessName}. (Puoi disiscriverti in qualsiasi momento)`;
 }
 
 function drawWheel() {
@@ -498,7 +498,7 @@ function spinWheel() {
     }
 
     if (localStorage.getItem('fidelup_played')) {
-        alert("¡Ya has participado en esta promoción! Tu código: " + localStorage.getItem('fidelup_code'));
+        alert("Hai già partecipato a questa promozione! Codice: " + localStorage.getItem('fidelup_code'));
         return;
     }
 
@@ -661,22 +661,10 @@ function showFormState() {
     document.getElementById('state-roulette').classList.replace('active', 'hidden');
     
     const wonPrize = CONFIG.prizes[CONFIG.winningPrizeIndex];
-    const isPremium = wonPrize.isPremium || wonPrize.text.toLowerCase().includes('gratis') || wonPrize.text.toLowerCase().includes('premium');
     
     setTimeout(() => {
         document.getElementById('state-form').classList.replace('hidden', 'active');
         document.getElementById('won-prize-text').innerText = wonPrize.text;
-        
-        const wonCard = document.getElementById('won-prize-card');
-        const badge = document.getElementById('premium-badge-container');
-        
-        if (isPremium) {
-            if (wonCard) wonCard.classList.add('premium-win-card');
-            if (badge) badge.classList.remove('hidden');
-        } else {
-            if (wonCard) wonCard.classList.remove('premium-win-card');
-            if (badge) badge.classList.add('hidden');
-        }
     }, 50);
 }
 
@@ -741,7 +729,7 @@ function showSuccessState(code) {
         
         if (isPremium) {
             if (successTicket) successTicket.classList.add('premium-ticket');
-            if (successTitle) successTitle.innerText = "🏆 ¡Premio Premium Desbloqueado! 🏆";
+            if (successTitle) successTitle.innerText = "🏆 Premio Premium Sbloccato! 🏆";
             
             // Continuous sparkling golden confetti rain
             if (window.confetti) {
@@ -757,7 +745,7 @@ function showSuccessState(code) {
             }
         } else {
             if (successTicket) successTicket.classList.remove('premium-ticket');
-            if (successTitle) successTitle.innerText = "¡Premio Desbloqueado!";
+            if (successTitle) successTitle.innerText = "Premio Sbloccato!";
             
             if (window.confetti) {
                 const colors = [THEMES[CONFIG.theme].css['--accent-primary'], THEMES[CONFIG.theme].css['--accent-secondary']];
