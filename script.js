@@ -43,32 +43,32 @@ const CONFIG = {
     // 1. ELIGE EL TEMA AQUI ('boutique', 'barbershop', 'restaurant')
     theme: 'barbershop', 
 
-    // 2. DATOS DEL CLIENTE (Se inyectan solos en el HTML)
+    // 2. DATOS DEL CLIENTE
     businessName: "Gatsby Barber",
     businessSubtitle: "PREMIUM GROOMING",
-    businessLogo: "G", // Una letra o podrías usar una URL de imagen
+    businessLogo: "G",
 
-    // 3. ZAPIER WEBHOOK PARA ESTE CLIENTE
+    // 3. ZAPIER WEBHOOK
     zapierWebhook: "https://hooks.zapier.com/hooks/catch/...",
 
-    // 4. CONFIGURACIÓN DE PREMIOS (Siempre debe ser número par, ej. 8)
+    // 4. PREMIOS (número par recomendado)
     prizes: [
-        { text: "10% Sconto" },
-        { text: "Taglio Gratis", isPremium: true },
-        { text: "10% Sconto" },
-        { text: "Taglio Gratis", isPremium: true },
-        { text: "10% Sconto" },
-        { text: "Taglio Gratis", isPremium: true },
-        { text: "10% Sconto" },
-        { text: "Taglio Gratis", isPremium: true }
+        { text: "10% Descuento" },
+        { text: "Corte Gratis", isPremium: true },
+        { text: "10% Descuento" },
+        { text: "Corte Gratis", isPremium: true },
+        { text: "10% Descuento" },
+        { text: "Corte Gratis", isPremium: true },
+        { text: "10% Descuento" },
+        { text: "Corte Gratis", isPremium: true }
     ],
     
-    // REGLA LEGAL: Índice del premio que siempre va a ganar (0 a 7)
-    winningPrizeIndex: 1, // En este caso gana el "Taglio Gratis" (posición 1)
+    // REGLA LEGAL: Índice del premio que siempre gana (0 a 7)
+    winningPrizeIndex: 1,
 
     // 5. CUPÓN FINAL
     couponPrefix: "GATSBY",
-    couponDescription: "Mostra questo codice in cassa al tuo prossimo taglio."
+    couponDescription: "Muestra este código en caja en tu próxima visita."
 };
 
 
@@ -124,7 +124,7 @@ function populateData() {
     document.getElementById('dyn-logo-initial').innerText = CONFIG.businessLogo;
     document.getElementById('dyn-brand-name').innerText = CONFIG.businessName;
     document.getElementById('dyn-brand-subtitle').innerText = CONFIG.businessSubtitle;
-    document.getElementById('dyn-consent-text').innerText = `Acconsento a ricevere novità e sconti esclusivi da ${CONFIG.businessName}. (Puoi disiscriverti in qualsiasi momento)`;
+    document.getElementById('dyn-consent-text').innerText = `Acepto recibir noticias y descuentos exclusivos de ${CONFIG.businessName}. (Puedes darte de baja en cualquier momento)`;
 }
 
 function drawWheel() {
@@ -498,7 +498,7 @@ function spinWheel() {
     }
 
     if (localStorage.getItem('fidelup_played')) {
-        alert("Hai già partecipato a questa promozione! Codice: " + localStorage.getItem('fidelup_code'));
+        alert("¡Ya has participado en esta promoción! Tu código: " + localStorage.getItem('fidelup_code'));
         return;
     }
 
@@ -683,11 +683,44 @@ function showFormState() {
 function handleFormSubmit(e) {
     e.preventDefault();
     
+    const name = document.getElementById('input-name').value;
+    const email = document.getElementById('input-email').value;
+    const phone = document.getElementById('input-phone').value;
+    const consent = document.getElementById('consent').checked;
+    
     const randomNum = Math.floor(1000 + Math.random() * 9000);
     const uniqueCode = `${CONFIG.couponPrefix}-${randomNum}`;
+    const wonPrize = CONFIG.prizes[CONFIG.winningPrizeIndex].text;
     
     localStorage.setItem('fidelup_played', 'true');
     localStorage.setItem('fidelup_code', uniqueCode);
+
+    const leadData = {
+        name,
+        email,
+        phone,
+        consent,
+        prize: wonPrize,
+        code: uniqueCode,
+        business: CONFIG.businessName,
+        timestamp: new Date().toISOString()
+    };
+
+    console.log('Lead capturado:', leadData);
+
+    // Enviar al webhook de Zapier si está configurado
+    if (CONFIG.zapierWebhook && !CONFIG.zapierWebhook.includes('...')) {
+        fetch(CONFIG.zapierWebhook, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(leadData)
+        })
+        .then(() => console.log('Datos enviados correctamente a Zapier'))
+        .catch(err => console.error('Error al enviar a Zapier:', err));
+    }
 
     showSuccessState(uniqueCode);
 }
@@ -708,7 +741,7 @@ function showSuccessState(code) {
         
         if (isPremium) {
             if (successTicket) successTicket.classList.add('premium-ticket');
-            if (successTitle) successTitle.innerText = "🏆 Premio Premium Sbloccato! 🏆";
+            if (successTitle) successTitle.innerText = "🏆 ¡Premio Premium Desbloqueado! 🏆";
             
             // Continuous sparkling golden confetti rain
             if (window.confetti) {
@@ -724,7 +757,7 @@ function showSuccessState(code) {
             }
         } else {
             if (successTicket) successTicket.classList.remove('premium-ticket');
-            if (successTitle) successTitle.innerText = "Premio Sbloccato!";
+            if (successTitle) successTitle.innerText = "¡Premio Desbloqueado!";
             
             if (window.confetti) {
                 const colors = [THEMES[CONFIG.theme].css['--accent-primary'], THEMES[CONFIG.theme].css['--accent-secondary']];

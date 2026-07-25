@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FidelUp - Ruleta de Premios</title>
+    <title>FidelUp — Ruleta de Premios</title>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
@@ -31,8 +31,8 @@
             
             <!-- STATE 1: Roulette -->
             <div id="state-roulette" class="state-view active">
-                <h2 class="card-title">Gira e <span class="highlight">Vinci</span> 🎁</h2>
-                <p class="card-desc">Fai girare la ruota della fortuna. Abbiamo un regalo garantito riservato a te!</p>
+                <h2 class="card-title">Gira y <span class="highlight">Gana</span> 🎁</h2>
+                <p class="card-desc">Haz girar la ruleta de la fortuna. ¡Tenemos un regalo garantizado reservado para ti!</p>
                 
                 <div class="wheel-stage">
                     <div class="wheel-shadow"></div>
@@ -66,24 +66,24 @@
                         <span class="premium-badge">🏆 PREMIO PREMIUM 🏆</span>
                     </div>
                     <div class="prize-sparkle" id="won-prize-sparkle">✨</div>
-                    <p class="prize-pretitle" id="won-prize-pretitle">HAI VINTO</p>
+                    <p class="prize-pretitle" id="won-prize-pretitle">HAS GANADO</p>
                     <h3 class="prize-title" id="won-prize-text">...</h3>
                 </div>
                 
-                <p class="form-desc">Completa i dettagli qui sotto per sbloccare il tuo premio. Ti invieremo il codice via email.</p>
+                <p class="form-desc">Completa tus datos para desbloquear tu premio. Te enviamos el código por email.</p>
                 
                 <form id="lead-form">
                     <div class="input-group">
                         <input type="text" id="input-name" required placeholder=" ">
-                        <label>Il tuo nome</label>
+                        <label>Tu nombre</label>
                     </div>
                     <div class="input-group">
                         <input type="email" id="input-email" required placeholder=" ">
-                        <label>Indirizzo Email</label>
+                        <label>Correo electrónico</label>
                     </div>
                     <div class="input-group">
                         <input type="tel" id="input-phone" placeholder=" ">
-                        <label>WhatsApp (Opzionale)</label>
+                        <label>WhatsApp (Opcional)</label>
                     </div>
                     
                     <label class="custom-checkbox">
@@ -93,7 +93,7 @@
                     </label>
  
                     <button type="submit" class="primary-btn">
-                        Ottieni il Codice <span class="arrow">&rarr;</span>
+                        Obtener mi Premio <span class="arrow">&rarr;</span>
                     </button>
                 </form>
             </div>
@@ -105,20 +105,20 @@
                         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
                     </div>
                 </div>
-                <h2 class="card-title" id="success-title">Premio Sbloccato!</h2>
-                <p class="card-desc">Mostra questo schermo in cassa o usa il codice qui sotto per il tuo próximo acquisto.</p>
+                <h2 class="card-title" id="success-title">¡Premio Desbloqueado!</h2>
+                <p class="card-desc">Muestra esta pantalla en caja o usa el código para tu próxima visita.</p>
                 
                 <div class="ticket" id="success-ticket">
                     <div class="ticket-holes top"></div>
                     <div class="ticket-content">
-                        <p class="ticket-label">CODICE SCONTO</p>
+                        <p class="ticket-label">CÓDIGO DE DESCUENTO</p>
                         <h3 class="ticket-code" id="coupon-code-display">...</h3>
                         <p class="ticket-desc" id="coupon-desc-display">...</p>
                     </div>
                     <div class="ticket-holes bottom"></div>
                 </div>
                 
-                <button class="secondary-btn" onclick="window.location.reload()">Chiudi</button>
+                <button class="secondary-btn" onclick="window.location.reload()">Cerrar</button>
             </div>
 
         </main>
