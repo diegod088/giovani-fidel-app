@@ -74,6 +74,89 @@ def _get_session_cookie(headers) -> str:
     return ''
 
 
+# ── Helpers de seguridad ──────────────────────────────────────────────────────
+
+def js(value: str) -> str:
+    """
+    Serializa un string Python como literal JavaScript seguro.
+
+    Usa json.dumps() que produce comillas dobles con escaping completo
+    (barras invertidas, comillas dobles internas, caracteres de control).
+    Ningún valor de usuario puede romper el contexto de string JS.
+
+    Ejemplo:
+        js("test'}; alert(1); //")  →  '"test\'\'}; alert(1); //"'
+        En JS resultante:  name: "test'}; alert(1); //"
+        → las comillas simples son inocuas dentro de un string con comillas dobles.
+    """
+    return json.dumps(str(value), ensure_ascii=False)
+
+
+# Patrón que detecta intentos de inyección HTML/JS en campos de texto.
+_INJECTION_RE = re.compile(
+    r'<[a-z/!]'              # etiquetas HTML: <script, </div, <!—
+    r'|javascript:'           # pseudo-protocolo
+    r'|on\w+\s*='             # atributos de eventos inline: onclick=
+    r"|\'\s*[}\];)]",         # cierre de string JS: '}  '];  )
+    re.IGNORECASE
+)
+
+# Longitud máxima permitida para campos de texto libre
+_MAX_FIELD_LEN = 300
+_MAX_ID_LEN    = 40
+
+
+def validate_input(data: dict) -> str | None:
+    """
+    Valida los campos del formulario antes de escribir en disco.
+    Devuelve None si todo está bien, o un string con el mensaje de error.
+    """
+    biz_id = data.get('id', '')
+
+    # — ID: solo minúsculas, números y guiones; sin espacios; longitud razonable —
+    if not re.fullmatch(r'[a-z0-9-]{1,' + str(_MAX_ID_LEN) + r'}', biz_id):
+        return (
+            f"ID inválido: '{biz_id}'. "
+            f"Solo se permiten letras minúsculas, números y guiones (máx. {_MAX_ID_LEN} chars)."
+        )
+
+    # — Campos de texto libre: longitud y ausencia de inyección —
+    text_fields = [
+        ('name',             data.get('name', '')),
+        ('subtitle',         data.get('subtitle', '')),
+        ('logo',             data.get('logo', '')),
+        ('dashboardKey',     data.get('dashboardKey', '')),
+        ('webhook',          data.get('webhook', '')),
+        ('couponPrefix',     data.get('couponPrefix', '')),
+        ('offertaCodePrefix',data.get('offertaCodePrefix', '')),
+        ('offertaPrizeName', data.get('offertaPrizeName', '')),
+        ('offertaPrizeDesc', data.get('offertaPrizeDesc', '')),
+    ]
+
+    for prize in data.get('prizes', []):
+        text_fields.append(('prize.text', prize.get('text', '')))
+
+    for benefit in (data.get('clubBenefits') or data.get('benefits', [])):
+        text_fields.append(('benefit', benefit))
+
+    for quote in data.get('mascotQuotes', []):
+        text_fields.append(('mascotQuote', quote))
+
+    for field_name, value in text_fields:
+        value = str(value)
+        if len(value) > _MAX_FIELD_LEN:
+            return f"El campo '{field_name}' supera el límite de {_MAX_FIELD_LEN} caracteres."
+        if _INJECTION_RE.search(value):
+            return (
+                f"El campo '{field_name}' contiene caracteres no permitidos. "
+                "No se admiten etiquetas HTML, atributos de evento ni secuencias de escape JS."
+            )
+
+    return None  # todo OK
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+
 def read_businesses():
     """Legge fidelup-config.js e estrae le attività registrate."""
     with open(CONFIG_FILE, 'r', encoding='utf-8') as f:
@@ -83,67 +166,91 @@ def read_businesses():
     biz_block = re.search(r'window\.FIDELUP_BUSINESSES\s*=\s*\{(.+?)\n\};', content, re.DOTALL)
     if not biz_block:
         return []
-    
+
     block_text = biz_block.group(1)
-    
+
+    # Acepta tanto comillas simples (formato antiguo) como dobles (formato seguro nuevo)
     biz_pattern = re.finditer(
         r"(\w+):\s*\{\s*"
         r"(?:[^}]*?)"
-        r"id:\s*'([^']+)'\s*,"
-        r"\s*name:\s*'([^']+)'\s*,"
+        r'id:\s*[\'"]([^\'"]+)[\'"]\s*,'
+        r'\s*name:\s*[\'"]([^\'"]+)[\'"]\s*,'
         r"(?:[^}]*?)"
-        r"category:\s*'([^']+)'",
+        r'category:\s*[\'"]([^\'"]+)[\'"]',
         block_text, re.DOTALL
     )
-    
+
     for match in biz_pattern:
         businesses.append({
-            'key': match.group(1),
-            'id': match.group(2),
-            'name': match.group(3),
-            'category': match.group(4)
+            'key':      match.group(1),
+            'id':       match.group(2),
+            'name':     match.group(3),
+            'category': match.group(4),
         })
-    
+
     return businesses
 
 
 def add_business(data):
-    """Aggiunge una nuova attività direttamente a fidelup-config.js"""
+    """
+    Aggiunge una nuova attività direttamente a fidelup-config.js.
+
+    Todos los strings de usuario se serializan con js() (= json.dumps()),
+    que produce comillas dobles con escaping completo. Ningún valor de
+    formulario puede romper el contexto de string JavaScript.
+    """
+    # — Validación de input antes de tocar el disco —
+    validation_error = validate_input(data)
+    if validation_error:
+        return {'success': False, 'error': validation_error}
+
     with open(CONFIG_FILE, 'r', encoding='utf-8') as f:
         content = f.read()
-    
-    biz_id = data['id'].strip().lower()
-    
-    if f"'{biz_id}'" in content:
-        return {'success': False, 'error': f"L'attività '{biz_id}' esiste già nella configurazione."}
-    
-    # Parse features
-    features = data.get('features', {'ruleta': True, 'offerta': True, 'club': True})
-    features_str = f"ruleta: {'true' if features.get('ruleta') else 'false'}, offerta: {'true' if features.get('offerta') else 'false'}, club: {'true' if features.get('club') else 'false'}"
 
-    # Parse premi
+    biz_id = data['id'].strip().lower()
+
+    # Detectar duplicado (acepta comillas simples o dobles para compatibilidad)
+    if re.search(r'[\'"]' + re.escape(biz_id) + r'[\'"]', content):
+        return {'success': False, 'error': f"L'attività '{biz_id}' esiste già nella configurazione."}
+
+    # — Parse features (valores booleanos — no son strings, no necesitan js()) —
+    features = data.get('features', {'ruleta': True, 'offerta': True, 'club': True})
+    features_str = (
+        f"ruleta: {'true' if features.get('ruleta') else 'false'}, "
+        f"offerta: {'true' if features.get('offerta') else 'false'}, "
+        f"club: {'true' if features.get('club') else 'false'}"
+    )
+
+    # — Parse premi: cada text se serializa con js() —
     prizes_raw = data.get('prizes', [])
     prizes_lines = []
     for p in prizes_raw:
-        text = p.get('text', '').strip()
-        is_premium = p.get('isPremium', False)
-        if is_premium:
-            prizes_lines.append(f"                {{ text: '{text}', isPremium: true }}")
+        text_js = js(p.get('text', '').strip())
+        if p.get('isPremium', False):
+            prizes_lines.append(f"                {{ text: {text_js}, isPremium: true }}")
         else:
-            prizes_lines.append(f"                {{ text: '{text}' }}")
+            prizes_lines.append(f"                {{ text: {text_js} }}")
     prizes_str = ',\n'.join(prizes_lines)
 
-    # Parse benefits
-    benefits = data.get('clubBenefits') or data.get('benefits', ['Sconti esclusivi', 'Appuntamenti prioritari', 'Promozioni riservate'])
-    benefits_str = ', '.join([f"'{b}'" for b in benefits])
+    # — Parse benefits —
+    benefits = (
+        data.get('clubBenefits')
+        or data.get('benefits', ['Sconti esclusivi', 'Appuntamenti prioritari', 'Promozioni riservate'])
+    )
+    benefits_str = ', '.join(js(b) for b in benefits)
 
-    # Parse mascot quotes
+    # — Parse mascot quotes —
     quotes = data.get('mascotQuotes', [
-        'Benvenuto nel nostro programma fedeltà! 🎉',
-        'Gira la ruota e vinci premi incredibili! 🎁',
-        'Grazie per la tua fedeltà! ⭐'
+        'Benvenuto nel nostro programma fedeltà! \U0001f389',
+        'Gira la ruota e vinci premi incredibili! \U0001f381',
+        'Grazie per la tua fedeltà! \u2b50',
     ])
-    quotes_str = ',\n'.join([f"            '{q}'" for q in quotes])
+    quotes_str = ',\n'.join(f"            {js(q)}" for q in quotes)
+
+    # — Color fields: validar que sean hex válidos; si no, usar default —
+    def safe_color(val, default):
+        v = str(val).strip()
+        return v if re.fullmatch(r'#[0-9a-fA-F]{3,8}', v) else default
 
     new_block = f"""
     // ──────────────────────────────────────────────────
@@ -153,21 +260,21 @@ def add_business(data):
     // ──────────────────────────────────────────────────
     {biz_id}: {{
         // — Identità dell'attività —
-        id: '{biz_id}',
-        name: '{data['name']}',
-        subtitle: '{data.get('subtitle', 'PROGRAMMA FEDELTÀ')}',
-        logo: '{data.get('logo', biz_id[0].upper())}',
-        category: '{data.get('category', 'barbershop')}',
-        
+        id: {js(biz_id)},
+        name: {js(data['name'])},
+        subtitle: {js(data.get('subtitle', 'PROGRAMMA FEDELTÀ'))},
+        logo: {js(data.get('logo', biz_id[0].upper()))},
+        category: {js(data.get('category', 'barbershop'))},
+
         // — Accesso al Dashboard —
-        dashboardKey: '{data.get('dashboardKey', biz_id.upper() + '2024')}',
+        dashboardKey: {js(data.get('dashboardKey', biz_id.upper() + '2024'))},
 
         // — Colori dell'attività —
         colors: {{
-            primary: '{data.get('colorPrimary', '#D4AF37')}',
-            secondary: '{data.get('colorSecondary', '#b8891a')}',
-            background: '{data.get('colorBackground', '#FDFBF9')}',
-            text: '{data.get('colorText', '#1E1A17')}'
+            primary: {js(safe_color(data.get('colorPrimary', ''), '#D4AF37'))},
+            secondary: {js(safe_color(data.get('colorSecondary', ''), '#b8891a'))},
+            background: {js(safe_color(data.get('colorBackground', ''), '#FDFBF9'))},
+            text: {js(safe_color(data.get('colorText', ''), '#1E1A17'))}
         }},
 
         // — Servizi Attivi —
@@ -175,7 +282,7 @@ def add_business(data):
 
         // — Webhook (Google Apps Script) —
         webhooks: {{
-            googleSheets: '{data.get('webhook', 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT')}'
+            googleSheets: {js(data.get('webhook', 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT'))}
         }},
 
         // — Ruota: premi —
@@ -184,21 +291,21 @@ def add_business(data):
 {prizes_str}
             ],
             winningPrizeIndex: 1,
-            couponPrefix: '{data.get('couponPrefix', biz_id.upper())}',
-            couponDescription: 'Mostra questo codice per riscattare il tuo premio.',
+            couponPrefix: {js(data.get('couponPrefix', biz_id.upper()))},
+            couponDescription: "Mostra questo codice per riscattare il tuo premio.",
             enableAntiAbuse: true
         }},
 
         // — Offerta di Benvenuto —
         offerta: {{
-            prizeName: '{data.get('offertaPrizeName', 'Regalo di Benvenuto')}',
-            prizeDescription: '{data.get('offertaPrizeDesc', 'Valido per 30 giorni.')}',
-            codePrefix: '{data.get('offertaCodePrefix', 'BENVENUTO')}'
+            prizeName: {js(data.get('offertaPrizeName', 'Regalo di Benvenuto'))},
+            prizeDescription: {js(data.get('offertaPrizeDesc', 'Valido per 30 giorni.'))},
+            codePrefix: {js(data.get('offertaCodePrefix', 'BENVENUTO'))}
         }},
 
         // — Club Fedeltà —
         club: {{
-            memberPrefix: '{data.get('memberPrefix', data.get('logo', biz_id[:2].upper()))}',
+            memberPrefix: {js(data.get('memberPrefix', data.get('logo', biz_id[:2].upper())))},
             benefits: [{benefits_str}]
         }},
 
