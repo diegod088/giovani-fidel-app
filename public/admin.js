@@ -232,31 +232,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     let editingBizId = null;
 
     // ═══════════════ ESTADO WEBHOOK MAESTRO ═══════════════
-    // Cargar fidelup-config.js en background para leer el Webhook Maestro
-    // y mostrarlo en el recuadro informativo del formulario.
+    // Mostrar el Webhook Maestro en el recuadro informativo del formulario.
     (function showMasterWebhookStatus() {
         const el = document.getElementById('webhookStatusUrl');
         if (!el) return;
-        const s = document.createElement('script');
-        s.src = '/fidelup-config.js?v=' + Date.now();
-        s.onload = () => {
-            const url = window.FIDELUP_MASTER_WEBHOOK || '';
-            const box = document.getElementById('webhookStatusBox');
-            if (url && url !== 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT_MASTER') {
-                el.textContent = url;
-                if (box) box.style.background = '#f0faf0';
-            } else {
-                el.textContent = '⚠️ Non configurato. Modifica fidelup-config.js e imposta FIDELUP_MASTER_WEBHOOK.';
-                el.style.color = '#b71c1c';
-                if (box) { box.style.background = '#fff3f3'; box.style.borderColor = '#f44336'; }
-                // Cambia el ícono
-                const icon = box ? box.querySelector('span') : null;
-                if (icon) icon.textContent = '⚠️';
-                box.querySelector('div > div:first-child').textContent = 'Webhook Maestro Non Configurato';
-                box.querySelector('div > div:first-child').style.color = '#b71c1c';
+        
+        const url = window.FIDELUP_MASTER_WEBHOOK || '';
+        const box = document.getElementById('webhookStatusBox');
+        
+        if (url && url !== 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT_MASTER') {
+            el.textContent = url;
+            if (box) box.style.background = '#f0faf0';
+        } else {
+            el.textContent = '⚠️ Non configurato. Modifica fidelup-config.js e imposta FIDELUP_MASTER_WEBHOOK.';
+            el.style.color = '#b71c1c';
+            if (box) { box.style.background = '#fff3f3'; box.style.borderColor = '#f44336'; }
+            const icon = box ? box.querySelector('span') : null;
+            if (icon) icon.textContent = '⚠️';
+            const title = box ? box.querySelector('div > div:first-child') : null;
+            if (title) {
+                title.textContent = 'Webhook Maestro Non Configurato';
+                title.style.color = '#b71c1c';
             }
-        };
-        document.head.appendChild(s);
+        }
     })();
 
     // ═══════════════ INVIO FORM → API ═══════════════
