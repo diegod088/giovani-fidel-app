@@ -1,0 +1,54 @@
+# ═══════════════════════════════════════════════════
+# FidelUp — .gitignore
+# ═══════════════════════════════════════════════════
+
+# ── Logs del servidor local ─────────────────────────
+*.log
+server.log
+ngrok.log
+
+# ── Configuraciones locales con credenciales reales ──
+# Si alguna vez creas un archivo local con webhooks/claves reales,
+# ponle uno de estos nombres y quedará excluido automáticamente.
+fidelup-config.local.js
+*.local.js
+*.local.env
+.env
+.env.*
+secrets.json
+credentials.json
+
+# ── Python ───────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+env/
+
+# ── Node / npm ───────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm/
+dist/
+build/
+
+# ── Sistema operativo ────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+
+# ── Editores ─────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

@@ -38,7 +38,9 @@ window.FIDELUP_BUSINESSES = {
 
         // — Webhook (Google Apps Script de ESTE negocio) —
         webhooks: {
-            googleSheets: 'https://script.google.com/macros/s/AKfycbxkCCCl6i1LpYe3WNPPDx1kWJQoxDLQjWFsP-AOujCLB2wHmvnBWIrRNcgWSNZRchuDEw/exec'
+            // ⚠️ REEMPLAZAR con la URL real del webhook de Google Apps Script.
+            // Esta URL NO debe commitearse en el repo — ver README_MULTI_NEGOCIO.md.
+            googleSheets: 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT_GIOVANI'
         },
 
         // — Ruleta: premios específicos para barbería —

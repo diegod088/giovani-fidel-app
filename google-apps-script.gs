@@ -8,11 +8,40 @@
 // ────────────────────────────────────────────────────────────
 // CONFIGURAZIONE GLOBALE (Config)
 // ────────────────────────────────────────────────────────────
+// ⚠️  CREDENCIALES — Configurar EXCLUSIVAMENTE vía PropertiesService.
+//     Instrucciones: Apps Script → Configuración del proyecto → Propiedades del script.
+//     NO añadir valores reales aquí: este archivo está versionado en un repo público.
+//
+//     Propiedades requeridas:
+//       SHEET_ID          → ID de la hoja de cálculo de Google Sheets
+//       LOOPY_API_KEY     → Clave de API de Loopy Loyalty
+//       LOOPY_CAMPAIGN_ID → ID de la campaña de Loopy Loyalty (opcional si no usas Loopy)
+
 const props = PropertiesService.getScriptProperties();
+
+/**
+ * Obtiene una propiedad obligatoria. Lanza un error descriptivo si no está definida,
+ * en vez de usar silenciosamente un valor hardcodeado inseguro.
+ * @param {string} key
+ * @returns {string}
+ */
+function requireProp(key) {
+  const val = props.getProperty(key);
+  if (!val) {
+    throw new Error(
+      `[FidelUp] Propiedad de script "${key}" no configurada. ` +
+      'Ve a Apps Script → Configuración del proyecto → Propiedades del script y añade la clave.'
+    );
+  }
+  return val;
+}
+
 const CONFIG = {
-  SHEET_ID: props.getProperty('SHEET_ID') || '1TBtZX74-X3dFLnei3JBHAphIcGIHp3lYq1BSCB3io0g',
-  LOOPY_API_KEY: props.getProperty('LOOPY_API_KEY') || 'rJE7O8sJ7VaiCToCbBM1TxjOqJI2j1t9b31Kz6LbPdfTKVVk9DtzguCyKmWx1K1H',
-  LOOPY_CAMPAIGN_ID: props.getProperty('LOOPY_CAMPAIGN_ID') || '6eFrQasRfskQALCV9KUXAT',
+  // Obligatorias — deben estar definidas en PropertiesService antes de desplegar
+  SHEET_ID:          requireProp('SHEET_ID'),
+  LOOPY_API_KEY:     requireProp('LOOPY_API_KEY'),
+  // Opcional: sólo necesaria si se usa Loopy Loyalty
+  LOOPY_CAMPAIGN_ID: props.getProperty('LOOPY_CAMPAIGN_ID') || '',
   SHEETS: {
     CLUB: 'ClienteDiFiducia',
     OFFERTA: 'OffertaBenvenuto',
@@ -21,7 +50,7 @@ const CONFIG = {
     DASHBOARD: 'Dashboard'
   },
   DASHBOARD_AUTH: {
-    BUSINESS_KEY: 'FIDELUP2024',
+    BUSINESS_KEY: props.getProperty('DASHBOARD_KEY') || 'FIDELUP2024',
     BUSINESS_NAME: 'FidelUp Business'
   }
 };
