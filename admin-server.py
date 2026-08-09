@@ -13,7 +13,9 @@ import socketserver
 import time
 
 PORT = 8081
-CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fidelup-config.js')
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PUBLIC_DIR = os.path.join(BASE_DIR, 'public')
+CONFIG_FILE = os.path.join(PUBLIC_DIR, 'fidelup-config.js')
 
 # ── Seguridad: fail-fast si no hay token definido ─────────────────────────────
 FIDELUP_ADMIN_TOKEN = os.environ.get('FIDELUP_ADMIN_TOKEN')
@@ -385,6 +387,11 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        # ── Defensa en profundidad: Bloquear paths inseguros ──────────────────
+        if '..' in self.path or '/.' in self.path:
+            self.send_error(403, "Access denied: dotfiles and directory traversals are blocked.")
+            return
+
         if self.path == '/api/businesses':
             # Lectura pública: no requiere sesión (solo muestra IDs/nombres)
             businesses = read_businesses()
@@ -485,7 +492,7 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    os.chdir(PUBLIC_DIR)
 
     with socketserver.TCPServer(("", PORT), AdminHandler) as httpd:
         print(f"""
