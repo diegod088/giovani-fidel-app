@@ -333,7 +333,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // ═══════════════ CARICA ATTIVITÀ ═══════════════
+    // ═══════════════ CARICA E FILTRA ATTIVITÀ ═══════════════
+    let allBusinesses = [];
+
     async function loadBusinesses() {
         const container = document.getElementById('businessesList');
         container.innerHTML = '<div class="empty-state"><div class="empty-icon">⏳</div><h3>Caricamento...</h3></div>';
@@ -350,48 +352,15 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <p>Vai su "Aggiungi Attività" per creare la prima.</p>
                     </div>
                 `;
+                allBusinesses = [];
+                updateMetrics();
                 return;
             }
 
-            container.innerHTML = '';
-            
-            const categoryIcons = {
-                barbershop: '💈',
-                restaurant: '🍕',
-                boutique: '👗',
-                beauty: '💅'
-            };
-
-            result.businesses.forEach(biz => {
-                const card = document.createElement('div');
-                card.className = 'biz-card';
-                
-                // Escapar campos propensos a XSS (aunque el ID ya se valida en backend, es buena práctica)
-                const safeId = escapeHtml(biz.id);
-                const safeName = escapeHtml(biz.name);
-                const safeCategory = escapeHtml(biz.category);
-                
-                card.innerHTML = `
-                    <div class="biz-card-header">
-                        <div class="biz-avatar">${safeId ? safeId[0].toUpperCase() : '?'}</div>
-                        <div class="biz-info">
-                            <h4>${safeName}</h4>
-                            <div class="biz-category">${categoryIcons[biz.category] || '🏢'} ${safeCategory} — ID: ${safeId}</div>
-                        </div>
-                    </div>
-                    <div class="biz-links">
-                        ${(!biz.features || biz.features.ruleta) ? `<a href="/index.html?negocio=${safeId}" target="_blank" class="biz-link">🎰 Pagina Cliente</a>` : ''}
-                        <a href="/dashboard.html?negocio=${safeId}" target="_blank" class="biz-link">📊 Dashboard Attività</a>
-                        ${(!biz.features || biz.features.offerta) ? `<a href="/offerta-di-benvenuto.html?negocio=${safeId}" target="_blank" class="biz-link">🎁 Offerta di Benvenuto</a>` : ''}
-                        ${(!biz.features || biz.features.club) ? `<a href="/cliente-di-fiducia.html?negocio=${safeId}" target="_blank" class="biz-link">🤝 Club Fedeltà</a>` : ''}
-                    </div>
-                    <div class="biz-actions">
-                        <button class="btn-secondary" style="font-size: 12px; padding: 8px 16px; border-radius: 6px; cursor: pointer;" onclick="editBusiness('${safeId}')">✏️ Modifica</button>
-                        <button class="btn-danger" onclick="deleteBusiness('${safeId}')">🗑️ Elimina</button>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
+            allBusinesses = result.businesses;
+            updateCategoryFilter();
+            updateMetrics();
+            renderBusinesses();
 
         } catch (err) {
             container.innerHTML = `
@@ -404,10 +373,128 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    document.getElementById('refreshBtn').addEventListener('click', loadBusinesses);
+    function renderBusinesses() {
+        const container = document.getElementById('businessesList');
+        if (!container) return;
+        
+        const searchInput = document.getElementById('searchBiz');
+        const filterSelect = document.getElementById('filterCategory');
+        
+        const searchTerm = (searchInput ? searchInput.value : '').toLowerCase();
+        const categoryTerm = filterSelect ? filterSelect.value : '';
 
-    // ═══════════════ MODIFICA ATTIVITÀ ═══════════════
-    window.editBusiness = async function(bizId) {
+        const filtered = allBusinesses.filter(biz => {
+            const safeName = (biz.name || '').toLowerCase();
+            const safeId = (biz.id || '').toLowerCase();
+            const matchSearch = safeName.includes(searchTerm) || safeId.includes(searchTerm);
+            const matchCategory = !categoryTerm || biz.category === categoryTerm;
+            return matchSearch && matchCategory;
+        });
+
+        container.innerHTML = '';
+
+        if (filtered.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">🔍</div>
+                    <h3>Nessun risultato</h3>
+                    <p>Nessuna attività corrisponde ai filtri selezionati.</p>
+                </div>
+            `;
+            return;
+        }
+
+        const categoryIcons = {
+            barbershop: '💈',
+            restaurant: '🍕',
+            boutique: '👗',
+            beauty: '💅'
+        };
+
+        filtered.forEach(biz => {
+            const card = document.createElement('div');
+            card.className = 'biz-card';
+            
+            const safeId = escapeHtml(biz.id);
+            const safeName = escapeHtml(biz.name);
+            const safeCategory = escapeHtml(biz.category);
+            
+            card.innerHTML = `
+                <div class="biz-card-header">
+                    <div class="biz-avatar">${safeId ? safeId[0].toUpperCase() : '?'}</div>
+                    <div class="biz-info">
+                        <h4>${safeName}</h4>
+                        <div class="biz-category">${categoryIcons[biz.category] || '📌'} ${safeCategory} — ID: ${safeId}</div>
+                    </div>
+                </div>
+                <div class="biz-links">
+                    ${(!biz.features || biz.features.ruleta) ? `<a href="/index.html?negocio=${safeId}" target="_blank" class="biz-link">🎰 Pagina Cliente</a>` : ''}
+                    <a href="/dashboard.html?negocio=${safeId}" target="_blank" class="biz-link">📊 Dashboard Attività</a>
+                    ${(!biz.features || biz.features.offerta) ? `<a href="/offerta-di-benvenuto.html?negocio=${safeId}" target="_blank" class="biz-link">🎁 Offerta di Benvenuto</a>` : ''}
+                    ${(!biz.features || biz.features.club) ? `<a href="/cliente-di-fiducia.html?negocio=${safeId}" target="_blank" class="biz-link">🤝 Club Fedeltà</a>` : ''}
+                </div>
+                <div class="biz-actions">
+                    <button class="btn-secondary" style="font-size: 12px; padding: 8px 12px; border-radius: 6px; cursor: pointer;" onclick="editBusiness('${safeId}')">✏️ Modifica</button>
+                    <button class="btn-secondary" style="font-size: 12px; padding: 8px 12px; border-radius: 6px; cursor: pointer; border-color: #2e7d32; color: #2e7d32;" onclick="duplicateBusiness('${safeId}')">📑 Duplica</button>
+                    <button class="btn-danger" style="font-size: 12px; padding: 8px 12px; border-radius: 6px;" onclick="deleteBusiness('${safeId}')">🗑️ Elimina</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function updateMetrics() {
+        const metricsGrid = document.getElementById('metricsGrid');
+        if (!metricsGrid) return;
+        const total = allBusinesses.length;
+        const categoriesCount = new Set(allBusinesses.map(b => b.category)).size;
+        metricsGrid.innerHTML = `
+            <div style="background:#fff; padding:16px; border-radius:12px; border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,0.02);">
+                <div style="font-size:12px; color:#888; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">Totale Attività</div>
+                <div style="font-size:28px; font-weight:800; color:var(--text-main); margin-top:4px;">${total}</div>
+            </div>
+            <div style="background:#fff; padding:16px; border-radius:12px; border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,0.02);">
+                <div style="font-size:12px; color:#888; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">Categorie Diverse</div>
+                <div style="font-size:28px; font-weight:800; color:var(--text-main); margin-top:4px;">${categoriesCount}</div>
+            </div>
+        `;
+    }
+
+    function updateCategoryFilter() {
+        const filter = document.getElementById('filterCategory');
+        if (!filter) return;
+        const currentVal = filter.value;
+        const categories = [...new Set(allBusinesses.map(b => b.category))].filter(Boolean).sort();
+        filter.innerHTML = '<option value="">Tutte le categorie</option>';
+        categories.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            if (c === currentVal) opt.selected = true;
+            filter.appendChild(opt);
+        });
+    }
+
+    document.getElementById('refreshBtn')?.addEventListener('click', loadBusinesses);
+    document.getElementById('searchBiz')?.addEventListener('input', renderBusinesses);
+    document.getElementById('filterCategory')?.addEventListener('change', renderBusinesses);
+    
+    document.getElementById('exportBackupBtn')?.addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = '/fidelup-config.js';
+        a.download = \`fidelup-config-backup-\${new Date().toISOString().slice(0,10)}.js\`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('success', 'Backup', 'Download della configurazione avviato.');
+    });
+
+    // ═══════════════ MODIFICA / DUPLICA ATTIVITÀ ═══════════════
+    window.duplicateBusiness = function(bizId) {
+        window.editBusiness(bizId, true);
+    };
+
+    window.editBusiness = async function(bizId, duplicate = false) {
         showToast('success', 'Caricamento', 'Recupero dati in corso...');
         
         // Cargar el script de configuración más reciente
@@ -422,13 +509,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             
             // Llenar formulario
-            isEditing = true;
-            editingBizId = bizId;
+            isEditing = !duplicate;
+            editingBizId = duplicate ? null : bizId;
             
-            document.getElementById('bizId').value = biz.id;
-            document.getElementById('bizId').readOnly = true; // No permitir cambiar el ID al editar
+            document.getElementById('bizId').value = duplicate ? '' : biz.id;
+            document.getElementById('bizId').readOnly = !duplicate; // No permitir cambiar el ID al editar, pero sí al duplicar
             
-            document.getElementById('bizName').value = biz.name || '';
+            document.getElementById('bizName').value = biz.name ? (biz.name + (duplicate ? ' (Copia)' : '')) : '';
             document.getElementById('bizSubtitle').value = biz.subtitle || 'PROGRAMMA FEDELTÀ';
             document.getElementById('bizLogo').value = biz.logo || '';
             document.getElementById('bizCategory').value = biz.category || 'barbershop';
@@ -491,8 +578,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             
             // Actualizar UI
-            document.querySelector('.topbar h2').textContent = 'Modifica Attività: ' + biz.name;
-            submitBtn.querySelector('.btn-text').textContent = '🔄 Aggiorna Attività';
+            document.querySelector('.topbar h2').textContent = duplicate ? 'Duplica Attività: ' + biz.name : 'Modifica Attività: ' + biz.name;
+            submitBtn.querySelector('.btn-text').textContent = duplicate ? '🚀 Registra Attività Automaticamente' : '🔄 Aggiorna Attività';
             updateColorPreview();
             
             // Cambiar tab

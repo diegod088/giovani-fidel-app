@@ -77,12 +77,13 @@
                                 </div>
                                 <div class="input-group">
                                     <label for="bizCategory">Categoria</label>
-                                    <select id="bizCategory">
+                                    <input type="text" id="bizCategory" placeholder="es: Gimnasio, Ristorante" required list="categoryList">
+                                    <datalist id="categoryList">
                                         <option value="barbershop">💈 Barberia / Parrucchiere</option>
                                         <option value="restaurant">🍕 Ristorante / Pizzeria</option>
                                         <option value="boutique">👗 Boutique / Negozio</option>
                                         <option value="beauty">💅 Centro Estetico / Spa</option>
-                                    </select>
+                                    </datalist>
                                 </div>
                                 <div class="input-group">
                                     <label for="bizDashboardKey">Password Dashboard</label>
@@ -298,8 +299,22 @@
                         <h2>Attività Registrate</h2>
                         <p class="topbar-sub">Tutte le attività attive nel sistema FidelUp</p>
                     </div>
-                    <button class="btn-refresh" id="refreshBtn">🔄 Aggiorna</button>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-secondary" id="exportBackupBtn" style="padding: 10px 16px; border-radius: 8px; cursor: pointer; background: #fff; border: 1px solid var(--border); font-weight: 600;">📥 Backup Config</button>
+                        <button class="btn-refresh" id="refreshBtn">🔄 Aggiorna</button>
+                    </div>
                 </header>
+
+                <div class="metrics-grid" id="metricsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 24px;">
+                    <!-- Riempito dinamicamente -->
+                </div>
+
+                <div class="filters-bar" style="margin-bottom: 24px; display: flex; gap: 16px;">
+                    <input type="text" id="searchBiz" placeholder="🔍 Cerca per nome o ID..." style="flex: 1; padding: 12px 16px; border-radius: 8px; border: 1.5px solid var(--border); background: #fafbfc; font-size: 14px;">
+                    <select id="filterCategory" style="padding: 12px 16px; border-radius: 8px; border: 1.5px solid var(--border); background: #fafbfc; font-size: 14px; min-width: 200px;">
+                        <option value="">Tutte le categorie</option>
+                    </select>
+                </div>
 
                 <div class="businesses-grid" id="businessesList">
                     <!-- Viene riempito dinamicamente -->
