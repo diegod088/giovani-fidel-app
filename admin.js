@@ -1,0 +1,436 @@
+/**
+ * FidelUp Admin Panel — 100% Automatizzato (IT)
+ * Si connette con admin-server.py per scrivere direttamente in fidelup-config.js
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    // ═══════════════ NAVIGAZIONE TAB ═══════════════
+    const navItems = document.querySelectorAll('.nav-item[data-tab]');
+    navItems.forEach(item => {
+        item.addEventListener('click', (e) => {
+            e.preventDefault();
+            const tabId = item.dataset.tab;
+            
+            navItems.forEach(n => n.classList.remove('active'));
+            item.classList.add('active');
+            
+            document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+            document.getElementById(`tab-${tabId}`).style.display = 'block';
+            
+            if (tabId === 'list') loadBusinesses();
+        });
+    });
+
+    // ═══════════════ SINCRONIZZAZIONE COLORI ═══════════════
+    const colorTypes = ['Primary', 'Secondary', 'Background', 'Text'];
+    colorTypes.forEach(type => {
+        const picker = document.getElementById(`color${type}`);
+        const hex = document.getElementById(`color${type}Hex`);
+        
+        picker.addEventListener('input', () => {
+            hex.value = picker.value.toUpperCase();
+            updateColorPreview();
+        });
+        
+        hex.addEventListener('input', () => {
+            if (/^#[0-9A-F]{6}$/i.test(hex.value)) {
+                picker.value = hex.value;
+                updateColorPreview();
+            }
+        });
+    });
+
+    // ═══════════════ ANTEPRIMA DAL VIVO ═══════════════
+    function updateColorPreview() {
+        const primary = document.getElementById('colorPrimary').value;
+        const bg = document.getElementById('colorBackground').value;
+        const text = document.getElementById('colorText').value;
+        const preview = document.getElementById('colorPreview');
+        const logo = document.getElementById('previewLogo');
+        const btn = document.getElementById('previewBtn');
+        const nameEl = document.getElementById('previewName');
+        
+        preview.style.background = bg;
+        logo.style.background = primary;
+        btn.style.background = primary;
+        nameEl.style.color = text;
+        
+        const bizName = document.getElementById('bizName').value || "Nome dell'Attività";
+        const bizLogo = document.getElementById('bizLogo').value || 'X';
+        nameEl.textContent = bizName;
+        logo.textContent = bizLogo;
+    }
+
+    document.getElementById('bizName').addEventListener('input', updateColorPreview);
+    document.getElementById('bizLogo').addEventListener('input', updateColorPreview);
+
+    // ═══════════════ EDITOR PREMI ═══════════════
+    const prizesEditor = document.getElementById('prizesEditor');
+    const defaultPrizes = [
+        { text: '10% Sconto', premium: false },
+        { text: 'Taglio Gratis', premium: true },
+        { text: '10% Sconto', premium: false },
+        { text: 'Barba Gratis', premium: true },
+        { text: '10% Sconto', premium: false },
+        { text: 'Taglio Gratis', premium: true },
+        { text: '10% Sconto', premium: false },
+        { text: 'Barba Gratis', premium: true }
+    ];
+
+    defaultPrizes.forEach((prize, i) => {
+        const slot = document.createElement('div');
+        slot.className = 'prize-slot';
+        slot.innerHTML = `
+            <span class="prize-number">${i + 1}</span>
+            <input type="text" value="${prize.text}" class="prize-text" data-index="${i}" placeholder="Nome del premio">
+            <label class="premium-toggle">
+                <input type="checkbox" class="prize-premium" data-index="${i}" ${prize.premium ? 'checked' : ''}>
+                ⭐
+            </label>
+        `;
+        prizesEditor.appendChild(slot);
+    });
+
+    let isEditing = false;
+    let editingBizId = null;
+
+    // ═══════════════ INVIO FORM → API ═══════════════
+    const form = document.getElementById('businessForm');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const id = document.getElementById('bizId').value.trim().toLowerCase();
+        if (!/^[a-z0-9]+$/.test(id)) {
+            showToast('error', 'Errore', "L'ID può contenere solo lettere minuscole e numeri.");
+            return;
+        }
+
+        const prizes = [];
+        document.querySelectorAll('.prize-text').forEach((input, i) => {
+            const isPremium = document.querySelectorAll('.prize-premium')[i].checked;
+            prizes.push({
+                text: input.value.trim() || `Premio ${i + 1}`,
+                isPremium: isPremium
+            });
+        });
+
+        const payload = {
+            id: id,
+            name: document.getElementById('bizName').value.trim(),
+            subtitle: document.getElementById('bizSubtitle').value.trim(),
+            logo: document.getElementById('bizLogo').value.trim() || id[0].toUpperCase(),
+            category: document.getElementById('bizCategory').value,
+            dashboardKey: document.getElementById('bizDashboardKey').value.trim(),
+            webhook: document.getElementById('bizWebhook').value.trim(),
+            colorPrimary: document.getElementById('colorPrimary').value,
+            colorSecondary: document.getElementById('colorSecondary').value,
+            colorBackground: document.getElementById('colorBackground').value,
+            colorText: document.getElementById('colorText').value,
+            couponPrefix: document.getElementById('couponPrefix').value.trim() || id.toUpperCase(),
+            offertaCodePrefix: document.getElementById('offertaPrefix').value.trim() || 'BENVENUTO',
+            offertaPrizeName: document.getElementById('offertaPrizeName').value.trim() || 'Regalo di Benvenuto',
+            offertaPrizeDesc: document.getElementById('offertaPrizeDesc').value.trim() || 'Valido per 30 giorni.',
+            clubBenefits: [
+                document.getElementById('clubBenefit1').value.trim(),
+                document.getElementById('clubBenefit2').value.trim(),
+                document.getElementById('clubBenefit3').value.trim()
+            ].filter(b => b !== ''),
+            prizes: prizes,
+            features: {
+                ruleta: document.getElementById('featureRuleta').checked,
+                offerta: document.getElementById('featureOfferta').checked,
+                club: document.getElementById('featureClub').checked
+            },
+            mascotQuotes: [
+                document.getElementById('quote1').value.trim(),
+                document.getElementById('quote2').value.trim(),
+                document.getElementById('quote3').value.trim()
+            ].filter(q => q !== '')
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.querySelector('.btn-text').style.display = 'none';
+        submitBtn.querySelector('.btn-loading').style.display = 'inline';
+
+        try {
+            const endpoint = isEditing ? '/api/businesses/update' : '/api/businesses/add';
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'admin123' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await res.json();
+
+            if (result.success) {
+                showSuccessModal(result);
+                form.reset();
+                document.getElementById('bizSubtitle').value = 'PROGRAMMA FEDELTÀ';
+                document.getElementById('offertaPrefix').value = 'BENVENUTO';
+                document.getElementById('bizId').readOnly = false;
+                
+                isEditing = false;
+                editingBizId = null;
+                submitBtn.querySelector('.btn-text').textContent = '🚀 Registra Attività Automaticamente';
+                document.querySelector('.topbar h2').textContent = 'Registra Nuova Attività';
+                
+                updateColorPreview();
+            } else {
+                showToast('error', 'Errore', result.error || "Non è stato possibile completare l'operazione.");
+            }
+        } catch (err) {
+            showToast('error', 'Errore di Connessione', 'Impossibile connettersi al server. admin-server.py è in esecuzione?');
+            console.error(err);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.querySelector('.btn-text').style.display = 'inline';
+            submitBtn.querySelector('.btn-loading').style.display = 'none';
+        }
+    });
+
+    // ═══════════════ CARICA ATTIVITÀ ═══════════════
+    async function loadBusinesses() {
+        const container = document.getElementById('businessesList');
+        container.innerHTML = '<div class="empty-state"><div class="empty-icon">⏳</div><h3>Caricamento...</h3></div>';
+
+        try {
+            const res = await fetch('/api/businesses');
+            const result = await res.json();
+
+            if (!result.success || result.businesses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🏢</div>
+                        <h3>Nessuna attività registrata</h3>
+                        <p>Vai su "Aggiungi Attività" per creare la prima.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            
+            const categoryIcons = {
+                barbershop: '💈',
+                restaurant: '🍕',
+                boutique: '👗',
+                beauty: '💅'
+            };
+
+            result.businesses.forEach(biz => {
+                const card = document.createElement('div');
+                card.className = 'biz-card';
+                card.innerHTML = `
+                    <div class="biz-card-header">
+                        <div class="biz-avatar">${biz.id[0].toUpperCase()}</div>
+                        <div class="biz-info">
+                            <h4>${biz.name}</h4>
+                            <div class="biz-category">${categoryIcons[biz.category] || '🏢'} ${biz.category} — ID: ${biz.id}</div>
+                        </div>
+                    </div>
+                    <div class="biz-links">
+                        ${(!biz.features || biz.features.ruleta) ? `<a href="/index.html?negocio=${biz.id}" target="_blank" class="biz-link">🎰 Pagina Cliente</a>` : ''}
+                        <a href="/dashboard.html?negocio=${biz.id}" target="_blank" class="biz-link">📊 Dashboard Attività</a>
+                        ${(!biz.features || biz.features.offerta) ? `<a href="/offerta-di-benvenuto.html?negocio=${biz.id}" target="_blank" class="biz-link">🎁 Offerta di Benvenuto</a>` : ''}
+                        ${(!biz.features || biz.features.club) ? `<a href="/cliente-di-fiducia.html?negocio=${biz.id}" target="_blank" class="biz-link">🤝 Club Fedeltà</a>` : ''}
+                    </div>
+                    <div class="biz-actions">
+                        <button class="btn-secondary" style="font-size: 12px; padding: 8px 16px; border-radius: 6px; cursor: pointer;" onclick="editBusiness('${biz.id}')">✏️ Modifica</button>
+                        <button class="btn-danger" onclick="deleteBusiness('${biz.id}')">🗑️ Elimina</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+        } catch (err) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">⚠️</div>
+                    <h3>Errore di connessione</h3>
+                    <p>Assicurati che admin-server.py sia in esecuzione.</p>
+                </div>
+            `;
+        }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', loadBusinesses);
+
+    // ═══════════════ MODIFICA ATTIVITÀ ═══════════════
+    window.editBusiness = async function(bizId) {
+        showToast('success', 'Caricamento', 'Recupero dati in corso...');
+        
+        // Cargar el script de configuración más reciente
+        const script = document.createElement('script');
+        script.src = '/fidelup-config.js?v=' + Date.now();
+        script.onload = () => {
+            try {
+                const biz = window.FIDELUP_BUSINESSES[bizId];
+                if (!biz) {
+                    showToast('error', 'Errore', 'Dati non trovati.');
+                    return;
+                }
+            
+            // Llenar formulario
+            isEditing = true;
+            editingBizId = bizId;
+            
+            document.getElementById('bizId').value = biz.id;
+            document.getElementById('bizId').readOnly = true; // No permitir cambiar el ID al editar
+            
+            document.getElementById('bizName').value = biz.name || '';
+            document.getElementById('bizSubtitle').value = biz.subtitle || 'PROGRAMMA FEDELTÀ';
+            document.getElementById('bizLogo').value = biz.logo || '';
+            document.getElementById('bizCategory').value = biz.category || 'barbershop';
+            document.getElementById('bizDashboardKey').value = biz.dashboardKey || '';
+            
+            const webhook = biz.webhooks?.googleSheets || '';
+            document.getElementById('bizWebhook').value = webhook === 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT' ? '' : webhook;
+            
+            if (biz.colors) {
+                document.getElementById('colorPrimary').value = biz.colors.primary;
+                document.getElementById('colorSecondary').value = biz.colors.secondary;
+                document.getElementById('colorBackground').value = biz.colors.background;
+                document.getElementById('colorText').value = biz.colors.text;
+                
+                // Disparar input event para actualizar hex
+                ['Primary', 'Secondary', 'Background', 'Text'].forEach(type => {
+                    const picker = document.getElementById(`color${type}`);
+                    picker.dispatchEvent(new Event('input'));
+                });
+            }
+            
+            if (biz.ruleta) {
+                document.getElementById('couponPrefix').value = biz.ruleta.couponPrefix || '';
+                
+                // Rellenar premios
+                const prizes = biz.ruleta.prizes || [];
+                const prizeInputs = document.querySelectorAll('.prize-text');
+                const premiumChecks = document.querySelectorAll('.prize-premium');
+                
+                prizes.forEach((p, i) => {
+                    if (i < 8) {
+                        prizeInputs[i].value = p.text || '';
+                        premiumChecks[i].checked = p.isPremium || false;
+                    }
+                });
+            }
+            
+            if (biz.offerta) {
+                document.getElementById('offertaPrefix').value = biz.offerta.codePrefix || 'BENVENUTO';
+                document.getElementById('offertaPrizeName').value = biz.offerta.prizeName || 'Regalo di Benvenuto';
+                document.getElementById('offertaPrizeDesc').value = biz.offerta.prizeDescription || 'Valido per 30 giorni.';
+            }
+            
+            if (biz.mascotQuotes && biz.mascotQuotes.length > 0) {
+                document.getElementById('quote1').value = biz.mascotQuotes[0] || '';
+                document.getElementById('quote2').value = biz.mascotQuotes[1] || '';
+                document.getElementById('quote3').value = biz.mascotQuotes[2] || '';
+            }
+            
+            if (biz.features) {
+                document.getElementById('featureRuleta').checked = biz.features.ruleta !== false;
+                document.getElementById('featureOfferta').checked = biz.features.offerta !== false;
+                document.getElementById('featureClub').checked = biz.features.club !== false;
+            }
+            
+            if (biz.club && biz.club.benefits) {
+                document.getElementById('clubBenefit1').value = biz.club.benefits[0] || '';
+                document.getElementById('clubBenefit2').value = biz.club.benefits[1] || '';
+                document.getElementById('clubBenefit3').value = biz.club.benefits[2] || '';
+            }
+            
+            // Actualizar UI
+            document.querySelector('.topbar h2').textContent = 'Modifica Attività: ' + biz.name;
+            submitBtn.querySelector('.btn-text').textContent = '🔄 Aggiorna Attività';
+            updateColorPreview();
+            
+            // Cambiar tab
+            document.querySelector('.nav-item[data-tab="add"]').click();
+            } catch (err) {
+                alert("Errore Javascript: " + err.message);
+                console.error(err);
+            }
+        };
+        document.head.appendChild(script);
+    };
+
+    // ═══════════════ ELIMINA ATTIVITÀ ═══════════════
+    window.deleteBusiness = async function(bizId) {
+        if (!confirm(`⚠️ Sei sicuro di voler eliminare l'attività "${bizId}"? Questa azione non può essere annullata.`)) return;
+
+        try {
+            const res = await fetch('/api/businesses/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'admin123' },
+                body: JSON.stringify({ id: bizId })
+            });
+            const result = await res.json();
+
+            if (result.success) {
+                showToast('success', 'Eliminata', result.message);
+                loadBusinesses();
+            } else {
+                showToast('error', 'Errore', result.error);
+            }
+        } catch (err) {
+            showToast('error', 'Errore', 'Impossibile connettersi al server.');
+        }
+    };
+
+    // ═══════════════ TOAST ═══════════════
+    function showToast(type, title, message) {
+        const toast = document.getElementById('toast');
+        const icon = document.getElementById('toastIcon');
+        const titleEl = document.getElementById('toastTitle');
+        const msgEl = document.getElementById('toastMessage');
+
+        toast.className = `toast ${type}`;
+        icon.textContent = type === 'success' ? '✅' : '❌';
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    // ═══════════════ MODAL DI SUCCESSO ═══════════════
+    function showSuccessModal(result) {
+        const modal = document.getElementById('successModal');
+        const urlsEl = document.getElementById('modalUrls');
+        
+        document.getElementById('modalTitle').textContent = 'Attività Registrata!';
+        document.getElementById('modalMessage').textContent = result.message;
+
+        if (result.urls) {
+            urlsEl.innerHTML = '';
+            const urlLabels = {
+                cliente: '🎰 Cliente',
+                dashboard: '📊 Dashboard',
+                ruleta: '🎁 Benvenuto',
+                club: '🤝 Club'
+            };
+            Object.entries(result.urls).forEach(([key, url]) => {
+                // Si la URL es null o vacía (porque el feature está desactivado), no la mostramos
+                if (url) {
+                    urlsEl.innerHTML += `
+                        <div class="modal-url-item">
+                            <span class="modal-url-label">${urlLabels[key] || key}</span>
+                            <a href="/${url}" target="_blank" class="modal-url-value">${url}</a>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        modal.style.display = 'flex';
+    }
+
+    document.getElementById('successModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) e.target.style.display = 'none';
+    });
+
+    updateColorPreview();
+});

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FidelUp — Pannello di Amministrazione</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">🦎</div>
+                <h1>Fidel<span>Up</span></h1>
+                <p class="brand-sub">Pannello Admin</p>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-tab="add">
+                    <span class="nav-icon">➕</span>
+                    <span>Aggiungi Attività</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="list">
+                    <span class="nav-icon">🏢</span>
+                    <span>Le Mie Attività</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    Server Attivo
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- TAB: Aggiungi Attività -->
+            <div id="tab-add" class="tab-content active">
+                <header class="topbar">
+                    <div>
+                        <h2>Registra Nuova Attività</h2>
+                        <p class="topbar-sub">Verrà aggiunta automaticamente al sistema. Senza toccare il codice.</p>
+                    </div>
+                </header>
+
+                <div class="form-scroll-area">
+                    <form id="businessForm" class="business-form" autocomplete="off">
+                        
+                        <!-- Step 1: Identità -->
+                        <section class="form-section">
+                            <div class="section-header">
+                                <span class="step-badge">1</span>
+                                <div>
+                                    <h3>Identità dell'Attività</h3>
+                                    <p>Dati principali del cliente</p>
+                                </div>
+                            </div>
+                            <div class="input-grid">
+                                <div class="input-group">
+                                    <label for="bizId">ID Unico <small>(minuscolo, senza spazi)</small></label>
+                                    <input type="text" id="bizId" placeholder="es: giovani" required pattern="[a-z0-9]+" title="Solo lettere minuscole e numeri">
+                                </div>
+                                <div class="input-group">
+                                    <label for="bizName">Nome dell'Attività</label>
+                                    <input type="text" id="bizName" placeholder="es: Barberia Giovani" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="bizSubtitle">Sottotitolo / Slogan</label>
+                                    <input type="text" id="bizSubtitle" placeholder="es: PROGRAMMA FEDELTÀ" value="PROGRAMMA FEDELTÀ">
+                                </div>
+                                <div class="input-group">
+                                    <label for="bizLogo">Iniziali / Logo</label>
+                                    <input type="text" id="bizLogo" placeholder="es: G" maxlength="3">
+                                </div>
+                                <div class="input-group">
+                                    <label for="bizCategory">Categoria</label>
+                                    <select id="bizCategory">
+                                        <option value="barbershop">💈 Barberia / Parrucchiere</option>
+                                        <option value="restaurant">🍕 Ristorante / Pizzeria</option>
+                                        <option value="boutique">👗 Boutique / Negozio</option>
+                                        <option value="beauty">💅 Centro Estetico / Spa</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label for="bizDashboardKey">Password Dashboard</label>
+                                    <input type="text" id="bizDashboardKey" placeholder="es: GIOVANI2024" required>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Step 2: Webhook -->
+                        <section class="form-section">
+                            <div class="section-header">
+                                <span class="step-badge">2</span>
+                                <div>
+                                    <h3>Backend (Google Sheets)</h3>
+                                    <p>URL del Google Apps Script dell'attività</p>
+                                </div>
+                            </div>
+                            <div class="input-grid">
+                                <div class="input-group full-width">
+                                    <label for="bizWebhook">URL Webhook Google Apps Script</label>
+                                    <input type="url" id="bizWebhook" placeholder="https://script.google.com/macros/s/.../exec">
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Step 3: Colori -->
+                        <section class="form-section">
+                            <div class="section-header">
+                                <span class="step-badge">3</span>
+                                <div>
+                                    <h3>Colori del Brand</h3>
+                                    <p>Personalizza l'aspetto dell'attività</p>
+                                </div>
+                            </div>
+                            <div class="color-grid">
+                                <div class="color-card">
+                                    <label>Primario</label>
+                                    <div class="color-input-wrap">
+                                        <input type="color" id="colorPrimary" value="#D4AF37">
+                                        <input type="text" id="colorPrimaryHex" value="#D4AF37" class="hex-input">
+                                    </div>
+                                </div>
+                                <div class="color-card">
+                                    <label>Secondario</label>
+                                    <div class="color-input-wrap">
+                                        <input type="color" id="colorSecondary" value="#b8891a">
+                                        <input type="text" id="colorSecondaryHex" value="#b8891a" class="hex-input">
+                                    </div>
+                                </div>
+                                <div class="color-card">
+                                    <label>Sfondo</label>
+                                    <div class="color-input-wrap">
+                                        <input type="color" id="colorBackground" value="#FDFBF9">
+                                        <input type="text" id="colorBackgroundHex" value="#FDFBF9" class="hex-input">
+                                    </div>
+                                </div>
+                                <div class="color-card">
+                                    <label>Testo</label>
+                                    <div class="color-input-wrap">
+                                        <input type="color" id="colorText" value="#1E1A17">
+                                        <input type="text" id="colorTextHex" value="#1E1A17" class="hex-input">
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Anteprima dal vivo -->
+                            <div class="color-preview" id="colorPreview">
+                                <div class="preview-header">
+                                    <span class="preview-logo" id="previewLogo">G</span>
+                                    <span class="preview-name" id="previewName">Nome dell'Attività</span>
+                                </div>
+                                <div class="preview-btn" id="previewBtn">Gira la Ruota 🎰</div>
+                            </div>
+                        </section>
+
+                        <!-- Step 4: Servizi Attivi -->
+                        <section class="form-section">
+                            <div class="section-header">
+                                <span class="step-badge">4</span>
+                                <div>
+                                    <h3>Servizi Attivi</h3>
+                                    <p>Scegli quali moduli abilitare per questo cliente</p>
+                                </div>
+                            </div>
+                            <div class="input-grid" style="grid-template-columns: 1fr;">
+                                <label class="custom-checkbox" style="display: flex; align-items: center; gap: 10px; padding: 12px; background: #fafbfc; border: 1.5px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;">
+                                    <input type="checkbox" id="featureRuleta" checked style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="font-weight: 600; font-size: 14px; color: var(--text-main);">🎰 Ruota della Fortuna (Interazione Gamificata)</span>
+                                </label>
+                                <label class="custom-checkbox" style="display: flex; align-items: center; gap: 10px; padding: 12px; background: #fafbfc; border: 1.5px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;">
+                                    <input type="checkbox" id="featureOfferta" checked style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="font-weight: 600; font-size: 14px; color: var(--text-main);">🎁 Offerta di Benvenuto (Lead Generation)</span>
+                                </label>
+                                <label class="custom-checkbox" style="display: flex; align-items: center; gap: 10px; padding: 12px; background: #fafbfc; border: 1.5px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;">
+                                    <input type="checkbox" id="featureClub" checked style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="font-weight: 600; font-size: 14px; color: var(--text-main);">🤝 Club di Fiducia (Programma VIP)</span>
+                                </label>
+                            </div>
+                        </section>
+
+                        <!-- Step 5: Premi -->
+                        <section class="form-section" id="sectionRuleta">
+                            <div class="section-header">
+                                <span class="step-badge">5</span>
+                                <div>
+                                    <h3>Premi della Ruota</h3>
+                                    <p>Configura gli 8 segmenti della ruota</p>
+                                </div>
+                            </div>
+                            <div class="input-grid">
+                                <div class="input-group">
+                                    <label for="couponPrefix">Prefisso Coupon</label>
+                                    <input type="text" id="couponPrefix" placeholder="es: GIOVANI">
+                                </div>
+                                <div class="input-group">
+                                    <label for="offertaPrefix">Prefisso Benvenuto</label>
+                                    <input type="text" id="offertaPrefix" placeholder="es: BENVENUTO" value="BENVENUTO">
+                                </div>
+                            </div>
+                            <div class="prizes-editor" id="prizesEditor">
+                                <!-- I premi vengono generati dinamicamente -->
+                            </div>
+                        </section>
+
+                        <!-- Step 6: Offerta di Benvenuto -->
+                        <section class="form-section" id="sectionOfferta">
+                            <div class="section-header">
+                                <span class="step-badge">6</span>
+                                <div>
+                                    <h3>🎁 Offerta di Benvenuto</h3>
+                                    <p>Il regalo che riceve chi si iscrive per la prima volta</p>
+                                </div>
+                            </div>
+                            <div class="input-grid">
+                                <div class="input-group">
+                                    <label for="offertaPrizeName">Nome del Regalo</label>
+                                    <input type="text" id="offertaPrizeName" placeholder="es: Taglio di Prova Gratis" value="Regalo di Benvenuto">
+                                </div>
+                                <div class="input-group">
+                                    <label for="offertaPrefix">Prefisso Codice Coupon</label>
+                                    <input type="text" id="offertaPrefix" placeholder="es: BENVENUTO" value="BENVENUTO">
+                                </div>
+                                <div class="input-group full-width">
+                                    <label for="offertaPrizeDesc">Descrizione / Condizioni</label>
+                                    <input type="text" id="offertaPrizeDesc" placeholder="es: Valido per 30 giorni dalla registrazione." value="Valido per 30 giorni.">
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Step 7: Club di Fiducia -->
+                        <section class="form-section" id="sectionClub">
+                            <div class="section-header">
+                                <span class="step-badge">7</span>
+                                <div>
+                                    <h3>🤝 Club di Fiducia (VIP)</h3>
+                                    <p>I vantaggi esclusivi per i tuoi clienti fedeli</p>
+                                </div>
+                            </div>
+                            <div class="input-grid" style="grid-template-columns: 1fr;">
+                                <div class="input-group">
+                                    <label for="clubBenefit1">Vantaggio 1</label>
+                                    <input type="text" id="clubBenefit1" placeholder="es: Sconti esclusivi riservati" value="Sconti esclusivi riservati">
+                                </div>
+                                <div class="input-group">
+                                    <label for="clubBenefit2">Vantaggio 2</label>
+                                    <input type="text" id="clubBenefit2" placeholder="es: Accesso prioritario ai nuovi servizi" value="Accesso prioritario ai nuovi servizi">
+                                </div>
+                                <div class="input-group">
+                                    <label for="clubBenefit3">Vantaggio 3</label>
+                                    <input type="text" id="clubBenefit3" placeholder="es: Promozioni e offerte riservate" value="Promozioni e offerte riservate">
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Step 8: Messaggi -->
+                        <section class="form-section">
+                            <div class="section-header">
+                                <span class="step-badge">8</span>
+                                <div>
+                                    <h3>Messaggi di Benvenuto</h3>
+                                    <p>Frasi che mostrerà la mascotte</p>
+                                </div>
+                            </div>
+                            <div class="input-grid">
+                                <div class="input-group full-width">
+                                    <label>Frase 1</label>
+                                    <input type="text" id="quote1" placeholder="es: Benvenuto nel nostro programma!" value="Benvenuto nel nostro programma fedeltà! 🎉">
+                                </div>
+                                <div class="input-group full-width">
+                                    <label>Frase 2</label>
+                                    <input type="text" id="quote2" placeholder="es: Gira e vinci!" value="Gira la ruota e vinci premi incredibili! 🎁">
+                                </div>
+                                <div class="input-group full-width">
+                                    <label>Frase 3</label>
+                                    <input type="text" id="quote3" placeholder="es: Grazie per la tua fedeltà!" value="Grazie per la tua fedeltà! ⭐">
+                                </div>
+                            </div>
+                        </section>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-submit" id="submitBtn">
+                                <span class="btn-text">🚀 Registra Attività Automaticamente</span>
+                                <span class="btn-loading" style="display:none;">⏳ Salvataggio in corso...</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB: Lista Attività -->
+            <div id="tab-list" class="tab-content" style="display:none;">
+                <header class="topbar">
+                    <div>
+                        <h2>Attività Registrate</h2>
+                        <p class="topbar-sub">Tutte le attività attive nel sistema FidelUp</p>
+                    </div>
+                    <button class="btn-refresh" id="refreshBtn">🔄 Aggiorna</button>
+                </header>
+
+                <div class="businesses-grid" id="businessesList">
+                    <!-- Viene riempito dinamicamente -->
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-icon" id="toastIcon">✅</div>
+        <div class="toast-body">
+            <div class="toast-title" id="toastTitle">Successo</div>
+            <div class="toast-message" id="toastMessage">Operazione completata</div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="successModal" style="display:none;">
+        <div class="modal-card">
+            <div class="modal-emoji">🎉</div>
+            <h2 id="modalTitle">Attività Registrata!</h2>
+            <p id="modalMessage">L'attività è stata aggiunta automaticamente al sistema.</p>
+            <div class="modal-urls" id="modalUrls"></div>
+            <button class="btn-submit" onclick="document.getElementById('successModal').style.display='none'">Chiudi</button>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

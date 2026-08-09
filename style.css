@@ -112,25 +112,42 @@ body {
     position: absolute; bottom: -10px; left: 10%; width: 80%; height: 20px;
     background: rgba(0,0,0,0.2); filter: blur(10px); border-radius: 50%;
 }
-.wheel-wrapper { position: relative; width: 100%; aspect-ratio: 1; will-change: transform; }
+/* wheel-wrapper ocupa todo el stage */
+.wheel-wrapper { position: relative; width: 100%; will-change: transform; }
 
 .pointer-wrapper {
     position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
     z-index: 20; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
 }
 
+/* wheel-border ES el contenedor circular — position:relative para que el botón se centre dentro */
 .wheel-border {
-    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
     border-radius: 50%;
-    /* Gradient adapted to dark/light implicitly by transparency */
     background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(0,0,0,0.1) 100%);
-    padding: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.2), inset 0 -4px 8px rgba(0,0,0,0.1);
+    padding: 10px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2), inset 0 -4px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
 }
 #wheelCanvas {
-    width: 100%; height: 100%; border-radius: 50%; display: block;
+    position: absolute;
+    top: 10px; left: 10px;
+    width: calc(100% - 20px);
+    height: calc(100% - 20px);
+    border-radius: 50%; display: block;
     box-shadow: var(--shadow-inner);
     will-change: transform;
     transform: translateZ(0);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+#overlayCanvas {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .wheel-center-btn {
@@ -258,6 +275,27 @@ form { width: 100%; text-align: left; }
     cursor: pointer; transition: 0.2s; margin-top: 16px;
 }
 .secondary-btn:hover { background: rgba(0,0,0,0.05); color: var(--text-dark); }
+
+.wallet-btn { display: none; } /* Desactivado — la tarjeta se env\u00eda por email */
+
+/* Email notification banner — reemplaza el bot\u00f3n de Wallet */
+.email-notify-banner {
+    display: flex; align-items: center; gap: 16px;
+    background: linear-gradient(135deg, rgba(76,175,80,0.08), rgba(76,175,80,0.04));
+    border: 1px solid rgba(76,175,80,0.3);
+    border-radius: 16px; padding: 16px 20px;
+    width: 100%; margin-top: 20px; text-align: left;
+    animation: fadeInBanner 0.6s ease forwards;
+}
+@keyframes fadeInBanner {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.email-notify-icon { font-size: 28px; flex-shrink: 0; }
+.email-notify-banner strong { font-size: 14px; font-weight: 700; color: var(--text-dark); display: block; margin-bottom: 2px; }
+.email-notify-banner p { font-size: 12px; color: var(--text-light); margin: 0; line-height: 1.4; }
+
+
 
 /* State 3: Success */
 .success-illustration { margin-bottom: 24px; }
@@ -470,3 +508,136 @@ form { width: 100%; text-align: left; }
     .wheel-stage { margin: 6px auto 4px; }
     .card-desc { margin-bottom: 10px; }
 }
+
+/* ==========================================
+   MASCOT WIDGET (CHAMELEON)
+   ========================================== */
+.mascot-container {
+    position: fixed;
+    bottom: -10px;
+    right: 20px;
+    z-index: 50;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    pointer-events: none; /* Allows clicking through if it overlaps something */
+    animation: slideInMascot 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1s forwards;
+    transform: translateY(150%);
+}
+
+@keyframes slideInMascot {
+    to { transform: translateY(0); }
+}
+
+.mascot-img {
+    height: 140px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2));
+    pointer-events: auto;
+    cursor: pointer;
+    transition: transform 0.3s ease, opacity 0.2s ease;
+    animation: mascotIdle 4s infinite ease-in-out;
+    transform-origin: bottom center;
+}
+
+.mascot-img:hover {
+    transform: scale(1.05) rotate(-3deg);
+}
+
+@keyframes mascotIdle {
+    0%, 100% { transform: scale(1) translateY(0); }
+    50% { transform: scale(1.02) translateY(-4px); }
+}
+
+.mascot-bubble {
+    background: #ffffff;
+    border: 3px solid #2B7A1F; /* Green from the original image */
+    border-radius: 20px 20px 0 20px;
+    padding: 16px 20px;
+    max-width: 220px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    position: relative;
+    margin-bottom: 50px;
+    opacity: 0;
+    transform: scale(0.8) translateX(20px);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.mascot-bubble.show {
+    opacity: 1;
+    transform: scale(1) translateX(0);
+}
+
+.mascot-bubble .quote-marks {
+    color: #2B7A1F;
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 0;
+    position: relative;
+    top: 6px;
+    font-family: 'Playfair Display', serif;
+}
+
+#mascot-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+    line-height: 1.4;
+    display: inline-block;
+    margin: 0 4px;
+}
+
+/* Tail of the speech bubble */
+.bubble-tail {
+    position: absolute;
+    bottom: -15px;
+    right: 0px;
+    width: 0;
+    height: 0;
+    border-top: 15px solid #2B7A1F;
+    border-left: 20px solid transparent;
+}
+.bubble-tail::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    right: 2px;
+    width: 0;
+    height: 0;
+    border-top: 11px solid #ffffff;
+    border-left: 14px solid transparent;
+}
+
+/* Mascot Mobile Adjustments */
+@media (max-width: 480px) {
+    .mascot-container {
+        right: 10px;
+        bottom: -5px;
+    }
+    .mascot-img {
+        height: 110px;
+    }
+    .mascot-bubble {
+        padding: 12px 16px;
+        max-width: 170px;
+        margin-bottom: 40px;
+        border-width: 2px;
+    }
+    #mascot-text {
+        font-size: 12px;
+    }
+    .bubble-tail {
+        border-top: 12px solid #2B7A1F;
+        border-left: 16px solid transparent;
+        bottom: -12px;
+        right: 0px;
+    }
+    .bubble-tail::after {
+        border-top: 9px solid #ffffff;
+        border-left: 11px solid transparent;
+        bottom: 3px;
+        right: 2px;
+    }
+}
+

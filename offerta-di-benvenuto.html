@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FidelUp — Offerta di Benvenuto</title>
+    <meta name="description" content="Registrati e ritira subito il tuo regalo di benvenuto. Un vantaggio concreto fin dalla tua prima visita.">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="fidelup-shared.css">
+    <style>
+        /* ══════════════════════════════════════════
+           OFFERTA DI BENVENUTO — HIGH CONTRAST REWRITE
+           WCAG AA Compliant · Mobile-First
+        ══════════════════════════════════════════ */
+
+        /* ── Page background ── */
+        body {
+            background: #1a1028 !important;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(var(--accent-rgb, 90,60,150), 0.25) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(var(--accent-rgb, 90,60,150), 0.2) 0%, transparent 50%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        body::before { display: none; }
+        .app-background { display: none; }
+
+        /* ── Override shared layout for this page ── */
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            margin: 0 auto;
+            padding: 16px 16px 180px;
+        }
+
+        /* ── Header / Brand ── */
+        .header { margin-bottom: 20px; }
+        .logo-box {
+            background: rgba(255,255,255,0.15) !important;
+            color: #fff !important;
+            backdrop-filter: blur(8px);
+        }
+        .logo-text { color: #ffffff !important; font-size: 22px; }
+        .brand-subtitle { color: rgba(255,255,255,0.7) !important; }
+
+        /* ── Hero title ── */
+        .page-title {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+        .page-title .line1 { color: #ffffff; font-weight: 700; display: block; }
+        .page-title .line2 {
+            color: var(--accent-primary, #ff5a1f);
+            font-weight: 700;
+            display: block;
+            font-style: italic;
+        }
+
+        /* ── Steps ── */
+        .steps-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 12px 16px;
+        }
+        .step-icon {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: var(--offer-step-bg, var(--accent-primary, #ff5a1f));
+            color: var(--offer-step-text, #fff);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 16px; flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .step-text {
+            font-size: 15px; font-weight: 600;
+            color: #ffffff;
+        }
+
+        /* ── Gift Hero ── */
+        .gift-hero {
+            display: flex; flex-direction: column; align-items: center;
+            margin-bottom: 16px; position: relative;
+        }
+        .floating-hearts { position: absolute; top: -10px; left: 0; right: 0; height: 60px; pointer-events: none; }
+        .heart-float { position: absolute; font-size: 18px; animation: floatUp 3s ease-in-out infinite; opacity: 0; }
+        .heart-float:nth-child(1) { left: 10%; animation-delay: 0s;   font-size: 14px; }
+        .heart-float:nth-child(2) { left: 30%; animation-delay: 0.8s; }
+        .heart-float:nth-child(3) { left: 55%; animation-delay: 1.6s; font-size: 22px; }
+        .heart-float:nth-child(4) { left: 75%; animation-delay: 0.4s; font-size: 13px; }
+        .heart-float:nth-child(5) { left: 88%; animation-delay: 2.1s; }
+        @keyframes floatUp {
+            0%   { opacity: 0; transform: translateY(0) scale(0.8); }
+            20%  { opacity: 1; }
+            80%  { opacity: 0.6; }
+            100% { opacity: 0; transform: translateY(-55px) scale(1.1); }
+        }
+        .gift-svg-wrap {
+            position: relative; width: 150px; height: 160px;
+            margin: 16px auto 0;
+            filter: drop-shadow(0 14px 28px rgba(0,0,0,0.5));
+            animation: giftBounce 2.8s ease-in-out infinite;
+        }
+        @keyframes giftBounce {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-8px); }
+        }
+        .sparkle { position: absolute; font-size: 20px; animation: sparklePop 2s ease-in-out infinite; }
+        .sparkle:nth-child(1) { top: 2px;    right: -12px; animation-delay: 0s; }
+        .sparkle:nth-child(2) { top: 35px;   left: -14px;  animation-delay: 0.7s; font-size: 15px; }
+        .sparkle:nth-child(3) { bottom: 18px; right: -10px; animation-delay: 1.4s; font-size: 16px; }
+        @keyframes sparklePop {
+            0%, 100% { opacity: 0.3; transform: scale(0.8) rotate(0deg); }
+            50%       { opacity: 1;   transform: scale(1.2) rotate(20deg); }
+        }
+        .gift-label-hero {
+            font-family: 'Playfair Display', serif; font-size: 11px; font-weight: 700;
+            letter-spacing: 3px; text-transform: uppercase;
+            color: rgba(255,255,255,0.6); margin-top: 4px;
+        }
+
+        /* ── Gift Box Wrapper ── */
+        .gift-box-container {
+            background: var(--offer-box-bg, var(--accent-primary, #ff5a1f));
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 20px;
+            padding: 16px;
+            position: relative;
+            margin-bottom: 24px;
+            margin-top: 8px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        .gift-ribbon-top { display: none; }
+
+        /* ══ FORM CARD — The critical high-contrast area ══ */
+        .gift-box-inner {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 24px 20px;
+            position: relative;
+        }
+
+        /* Form title inside card */
+        .gift-box-inner::before {
+            content: '✍️ Compila per ricevere il regalo';
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        /* ── Override shared form styles inside the white card ── */
+        .gift-box-inner .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .gift-box-inner .input-group {
+            position: relative;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        /* LABEL — Always visible, dark, bold */
+        .gift-box-inner .input-group label,
+        .gift-box-inner label:not(.custom-checkbox):not(.date-label) {
+            position: static !important;
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            color: #111827 !important;
+            top: auto !important;
+            transform: none !important;
+            pointer-events: auto !important;
+            margin-bottom: 4px;
+        }
+
+        /* Date label special case */
+        .gift-box-inner .date-label {
+            position: static !important;
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            color: #111827 !important;
+        }
+
+        /* INPUT — High contrast, clearly visible */
+        .gift-box-inner input[type="text"],
+        .gift-box-inner input[type="email"],
+        .gift-box-inner input[type="tel"],
+        .gift-box-inner input[type="date"] {
+            width: 100%;
+            padding: 13px 14px !important;
+            background: #f9fafb !important;
+            border: 2px solid #d1d5db !important;
+            border-radius: 10px !important;
+            font-size: 16px !important;
+            font-family: 'Inter', sans-serif;
+            color: #111827 !important;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
+            box-shadow: none !important;
+        }
+
+        .gift-box-inner input:focus {
+            border-color: var(--accent-primary, #ff5a1f) !important;
+            background: #fff !important;
+            box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.12) !important;
+        }
+
+        /* Placeholder — readable gray, not transparent */
+        .gift-box-inner input::placeholder {
+            color: #9ca3af !important;
+            opacity: 1 !important;
+            font-size: 14px;
+        }
+
+        /* Override floating label behavior — labels are static here */
+        .gift-box-inner input:focus ~ label,
+        .gift-box-inner input:not(:placeholder-shown) ~ label {
+            position: static !important;
+            font-size: 14px !important;
+            color: #111827 !important;
+            top: auto !important;
+            transform: none !important;
+        }
+
+        /* ── Checkbox ── */
+        .gift-box-inner .custom-checkbox {
+            display: flex; align-items: flex-start; gap: 12px;
+            cursor: pointer; margin-bottom: 20px; margin-top: 4px;
+        }
+        .gift-box-inner .custom-checkbox input { display: none; }
+        .gift-box-inner .checkmark {
+            min-width: 22px; height: 22px;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            background: #f9fafb; flex-shrink: 0; margin-top: 1px;
+            transition: 0.2s;
+        }
+        .gift-box-inner .custom-checkbox input:checked ~ .checkmark {
+            background: var(--accent-primary, #ff5a1f);
+            border-color: var(--accent-primary, #ff5a1f);
+        }
+        .gift-box-inner .custom-checkbox input:checked ~ .checkmark::after {
+            content: "✓"; color: #fff; font-size: 13px; font-weight: 900;
+        }
+        .gift-box-inner .checkbox-text {
+            font-size: 13px; font-weight: 500;
+            color: #374151 !important;
+            line-height: 1.5;
+        }
+
+        /* ── Submit Button ── */
+        .green-btn {
+            background: linear-gradient(135deg, #ff5a1f, #ff2d55) !important;
+            color: #ffffff !important;
+            font-weight: 800 !important;
+            font-size: 17px !important;
+            border: none !important;
+            width: 100%;
+            padding: 17px !important;
+            border-radius: 14px !important;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 20px rgba(255, 90, 31, 0.45) !important;
+            letter-spacing: 0.3px;
+        }
+        .green-btn:hover  { opacity: 0.93; transform: translateY(-2px); box-shadow: 0 12px 28px rgba(255,90,31,0.55) !important; }
+        .green-btn:active { transform: scale(0.98); }
+
+        /* ── Sello "SUBITO PER TE!" ── */
+        .sello-subito {
+            position: absolute; bottom: -18px; right: -14px;
+            background: var(--offer-sello-bg, #ff2d55);
+            border: 3px solid #fff;
+            color: #fff;
+            width: 76px; height: 76px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            text-align: center; font-weight: 800; font-size: 11px; line-height: 1.2;
+            transform: rotate(-15deg);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.35); z-index: 10;
+        }
+
+        /* ── Bottom Banner ── */
+        .bottom-banner {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 16px; border-radius: 14px;
+            text-align: center; color: #ffffff;
+            font-weight: 700; font-size: 15px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            margin-top: 8px;
+        }
+
+        /* ── Footer ── */
+        .footer-logo {
+            text-align: center; margin-top: 28px; padding-bottom: 20px;
+            font-size: 12px; color: rgba(255,255,255,0.5);
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .footer-logo img { width: 28px; height: auto; opacity: 0.6; }
+
+        /* ── Success state ── */
+        .code-ticket {
+            background: #fff; border: 1.5px solid #e5e7eb;
+            border-radius: 20px; width: 100%; margin: 0 0 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15); overflow: hidden;
+            animation: ticketAppear 0.6s cubic-bezier(0.175,0.885,0.32,1.275) forwards;
+        }
+        @keyframes ticketAppear {
+            from { opacity: 0; transform: scale(0.88) translateY(20px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .ticket-holes {
+            height: 14px;
+            background-image: radial-gradient(#1a1028 5px, transparent 6px);
+            background-size: 18px 18px; background-position: -5px -3px;
+        }
+        .ticket-body {
+            padding: 26px 24px;
+            border-top: 2px dashed #e5e7eb; border-bottom: 2px dashed #e5e7eb;
+            text-align: center;
+        }
+        .ticket-prize-label {
+            font-size: 10px; font-weight: 700; letter-spacing: 2.5px;
+            text-transform: uppercase; color: #9ca3af; margin-bottom: 10px;
+        }
+        .ticket-prize-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px; font-weight: 700; color: #111827; margin-bottom: 16px;
+        }
+        .code-box {
+            background: rgba(255,90,31,0.06); border: 2px solid rgba(255,90,31,0.3);
+            border-radius: 12px; padding: 14px 20px;
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            cursor: pointer; transition: background 0.2s, transform 0.15s; position: relative;
+        }
+        .code-box:active { transform: scale(0.97); }
+        .code-label { font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #ff5a1f; }
+        .code-value {
+            font-family: 'Playfair Display', serif; font-size: 30px;
+            font-weight: 700; color: #111827; letter-spacing: 3px; line-height: 1;
+        }
+        .code-copy-hint { font-size: 10px; color: #9ca3af; margin-top: 2px; }
+        .code-copied-toast {
+            position: absolute; top: -32px; left: 50%; transform: translateX(-50%);
+            background: #111827; color: #fff; font-size: 11px; font-weight: 600;
+            padding: 5px 12px; border-radius: 20px; opacity: 0; transition: opacity 0.3s;
+            white-space: nowrap; pointer-events: none;
+        }
+        .code-copied-toast.show { opacity: 1; }
+        .ticket-footer { padding: 14px 24px; text-align: center; }
+        .ticket-footer-text { font-size: 12px; color: #6b7280; line-height: 1.4; }
+        .code-ticket.premium {
+            border-color: rgba(255,90,31,0.4);
+            box-shadow: 0 0 30px rgba(255,90,31,0.15), 0 8px 30px rgba(0,0,0,0.15);
+        }
+        .success-name-title {
+            font-family: 'Playfair Display', serif; font-size: 26px;
+            font-weight: 700; color: #ffffff; margin-bottom: 8px;
+        }
+        .success-sub-desc { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.55; margin-bottom: 24px; }
+        .show-now-btn {
+            background: linear-gradient(135deg, #ff5a1f, #ff2d55);
+            color: #fff; border: none; padding: 17px; border-radius: 13px;
+            font-size: 15px; font-weight: 700; cursor: pointer; width: 100%;
+            font-family: 'Inter', sans-serif;
+            transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            box-shadow: 0 8px 20px rgba(255,90,31,0.35); margin-bottom: 12px;
+            text-decoration: none;
+        }
+        .show-now-btn:hover { opacity: 0.92; transform: translateY(-2px); }
+
+        /* ── Responsive ── */
+        @media (max-width: 390px) {
+            .gift-box-inner { padding: 20px 16px; }
+            .gift-box-inner .form-row { grid-template-columns: 1fr; }
+            .page-title { font-size: 26px; }
+            .green-btn { font-size: 16px !important; }
+        }
+    </style>
+
+</head>
+<body>
+    <div class="app-background">
+        <div class="blob shape-1"></div>
+        <div class="blob shape-2"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-box">
+                <span class="logo-initial" id="dyn-logo-initial">·</span>
+            </div>
+            <h1 class="logo-text" id="dyn-brand-name">Caricando...</h1>
+            <p class="brand-subtitle" id="dyn-brand-subtitle">CARICANDO...</p>
+        </header>
+
+        <main class="glass-card">
+
+            <!-- STATE 1: Offer presentation + form -->
+            <div id="state-offer" class="state-view active">
+
+                <h1 class="page-title">
+                    <span class="line1">IL TUO REGALO</span>
+                    <span class="line2">TI ASPETTA!</span>
+                </h1>
+
+                <!-- Gift Hero Illustration -->
+                <div class="gift-hero">
+                    <div class="floating-hearts">
+                        <span class="heart-float">❤️</span>
+                        <span class="heart-float">🩷</span>
+                        <span class="heart-float">❤️</span>
+                        <span class="heart-float">💛</span>
+                        <span class="heart-float">🩷</span>
+                    </div>
+                    <div class="gift-svg-wrap">
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">⭐</span>
+                        <span class="sparkle">✨</span>
+                        <svg viewBox="0 0 170 180" xmlns="http://www.w3.org/2000/svg" width="170" height="180">
+                            <!-- Box bottom -->
+                            <rect x="18" y="95" width="134" height="72" rx="10" fill="#D32F2F"/>
+                            <rect x="18" y="95" width="134" height="72" rx="10" fill="none" stroke="#FFD700" stroke-width="3.5"/>
+
+                            <!-- Box lid -->
+                            <rect x="12" y="72" width="146" height="32" rx="8" fill="#B71C1C"/>
+                            <rect x="12" y="72" width="146" height="32" rx="8" fill="none" stroke="#FFD700" stroke-width="3.5"/>
+
+                            <!-- Vertical ribbon on lid -->
+                            <rect x="79" y="72" width="12" height="32" rx="3" fill="#FFD700" opacity="0.9"/>
+
+                            <!-- Vertical ribbon on body -->
+                            <rect x="79" y="104" width="12" height="63" rx="3" fill="#FFD700" opacity="0.85"/>
+
+                            <!-- Horizontal ribbon on lid -->
+                            <rect x="12" y="82" width="146" height="11" rx="3" fill="#FFD700" opacity="0.9"/>
+
+                            <!-- Bow left loop -->
+                            <ellipse cx="68" cy="58" rx="22" ry="14" fill="#FFD700" transform="rotate(-18 68 58)"/>
+                            <ellipse cx="68" cy="58" rx="14" ry="8" fill="#FFC107" transform="rotate(-18 68 58)"/>
+
+                            <!-- Bow right loop -->
+                            <ellipse cx="102" cy="58" rx="22" ry="14" fill="#FFD700" transform="rotate(18 102 58)"/>
+                            <ellipse cx="102" cy="58" rx="14" ry="8" fill="#FFC107" transform="rotate(18 102 58)"/>
+
+                            <!-- Bow center knot -->
+                            <circle cx="85" cy="63" r="11" fill="#FFD700"/>
+                            <circle cx="85" cy="63" r="7" fill="#FFC107"/>
+
+                            <!-- Ribbon tails -->
+                            <path d="M78 74 Q65 90 55 100" stroke="#FFD700" stroke-width="6" stroke-linecap="round" fill="none"/>
+                            <path d="M92 74 Q105 90 115 100" stroke="#FFD700" stroke-width="6" stroke-linecap="round" fill="none"/>
+
+                            <!-- Heart on the box front -->
+                            <path d="M85 145 C85 145 65 130 65 118 C65 112 70 108 85 118 C100 108 105 112 105 118 C105 130 85 145 85 145Z" fill="#FFD700" opacity="0.9"/>
+
+                            <!-- Shine highlight on lid -->
+                            <rect x="22" y="78" width="30" height="5" rx="3" fill="rgba(255,255,255,0.25)"/>
+                        </svg>
+                    </div>
+                    <div class="gift-label-hero">Solo per te</div>
+                </div>
+
+                <div class="steps-container">
+                    <div class="step-item">
+                        <div class="step-icon">1</div>
+                        <div class="step-text">📱 COMPILA il modulo</div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-icon">2</div>
+                        <div class="step-text">✉️ ISCRIVITI in 30 secondi</div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-icon">3</div>
+                        <div class="step-text">🎟️ RICEVI subito il tuo bonus</div>
+                    </div>
+                </div>
+
+                <div class="gift-box-container">
+                    <div class="gift-ribbon-top">🎀</div>
+                    
+                    <div class="gift-box-inner">
+                        <form id="offer-form" style="width:100%; text-align:left;">
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <input type="text" id="input-nome" required placeholder=" " autocomplete="given-name">
+                                    <label>Nome</label>
+                                </div>
+                                <div class="input-group">
+                                    <input type="text" id="input-cognome" required placeholder=" " autocomplete="family-name">
+                                    <label>Cognome</label>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <input type="email" id="input-email" required placeholder=" " autocomplete="email">
+                                <label>Indirizzo Email</label>
+                            </div>
+                            <div class="input-group">
+                                <input type="tel" id="input-telefono" placeholder=" " autocomplete="tel">
+                                <label>Numero di Telefono</label>
+                            </div>
+                            <div class="input-group">
+                                <input type="date" id="input-nascita" required placeholder=" ">
+                                <label class="date-label">Data di Nascita</label>
+                            </div>
+
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="consent-offer" required>
+                                <span class="checkmark"></span>
+                                <span class="checkbox-text" id="dyn-consent-text-offer">Acconsento a ricevere comunicazioni e offerte personalizzate.</span>
+                            </label>
+
+                            <button type="submit" class="green-btn" id="submit-offer-btn">
+                                <span id="submit-offer-label">RITIRA IL REGALO</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="sello-subito">SUBITO<br>PER TE!</div>
+                </div>
+
+                <div class="bottom-banner">
+                    🎁 Iscriviti e ritira subito il tuo regalo!
+                </div>
+            </div>
+
+            <!-- STATE 2: Success + Code -->
+            <div id="state-success-offer" class="state-view hidden">
+                <div class="success-circle">
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                </div>
+
+                <h2 class="success-name-title" id="success-offer-title">Benvenuto! 🎉</h2>
+                <p class="success-sub-desc">Il tuo codice premio è pronto. Mostralo al titolare per ritirarlo subito — oppure aspetta: l'abbiamo inviato anche per email.</p>
+
+                <!-- Ticket with code -->
+                <div class="code-ticket" id="code-ticket">
+                    <div class="ticket-holes"></div>
+                    <div class="ticket-body">
+                        <div class="ticket-prize-label">Il tuo regalo di benvenuto</div>
+                        <div class="ticket-prize-name" id="ticket-prize-name">—</div>
+
+                        <div class="code-box" id="code-box-copy" title="Tocca per copiare">
+                            <span class="code-label">Codice Esclusivo</span>
+                            <span class="code-value" id="display-code">——————</span>
+                            <img id="ticket-qr-img" src="" alt="QR Code" style="width: 120px; height: 120px; margin: 10px 0; display: none; border-radius: 8px;">
+                            <span class="code-copy-hint">👆 Tocca per copiare il testo</span>
+                            <span class="code-copied-toast" id="copy-toast">✓ Copiato!</span>
+                        </div>
+                    </div>
+                    <div class="ticket-holes"></div>
+                    <div class="ticket-footer">
+                        <div class="ticket-footer-text" id="ticket-footer-text">Mostra questo schermo in cassa oppure usa il codice nell'email che ti abbiamo inviato.</div>
+                    </div>
+                </div>
+
+                <button class="show-now-btn" id="show-now-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+                    📱 Mostra al Titolare Adesso
+                </button>
+
+                <button class="secondary-btn" onclick="window.location.reload()">Chiudi</button>
+            </div>
+
+        </main>
+
+        <div class="footer-logo">
+            Powered by FidelUp
+            <img src="camaleon_normal.webp" alt="FidelUp Chameleon Logo">
+        </div>
+    </div>
+
+    <!-- Mascot -->
+    <div id="mascot-container" class="mascot-container">
+        <div class="mascot-bubble">
+            <span class="quote-marks">"</span>
+            <span id="mascot-text">Hai un regalo che ti aspetta — ci vuole un secondo!</span>
+            <span class="quote-marks">"</span>
+            <div class="bubble-tail"></div>
+        </div>
+        <img src="camaleon_normal.webp" alt="FidelUp Mascot" class="mascot-img" id="mascot-img" onerror="this.src='https://placehold.co/120x160?text=🦎'">
+    </div>
+
+    <script src="fidelup-config.js"></script>
+    <script src="fidelup-shared.js"></script>
+    <script>
+    const RAW_CFG = window.FIDELUP_CONFIG || {};
+    const CONFIG_OFFER = {
+        theme: RAW_CFG.business?.theme || 'boutique',
+        businessName: RAW_CFG.business?.name || 'FidelUp Business',
+        businessSubtitle: 'OFFERTA DI BENVENUTO',
+        businessLogo: RAW_CFG.business?.logo || 'F',
+        prizeName: RAW_CFG.offerta?.prizeName || '1 Caffè Gratis',
+        prizeDescription: RAW_CFG.offerta?.prizeDescription || 'Mostra il codice al titolare entro 30 giorni.',
+        codePrefix: RAW_CFG.offerta?.codePrefix || 'BENVENUTO',
+        webhookUrl: RAW_CFG.webhooks?.googleSheets || ''
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        FidelUp.applyTheme(window.FIDELUP_CONFIG);
+        FidelUp.populateHeader(CONFIG_OFFER);
+        FidelUp.setupMascot([
+            'Un regalo gratuito è sempre una buona idea! 🎁',
+            'Veloce — ci vuole meno di un minuto.',
+            'Il tuo regalo è già pronto, inserisci solo i dati!',
+            'Ritiralo adesso o salva l\'email per dopo.'
+        ]);
+
+        // Populate prize info
+        document.getElementById('dyn-prize-name').innerText  = CONFIG_OFFER.prizeName;
+        document.getElementById('dyn-prize-desc').innerText  = CONFIG_OFFER.prizeDescription;
+
+        // Consent text
+        const consentEl = document.getElementById('dyn-consent-text-offer');
+        if (consentEl) consentEl.innerText = `Acconsento a ricevere comunicazioni e offerte personalizzate da ${CONFIG_OFFER.businessName}.`;
+
+        document.getElementById('offer-form').addEventListener('submit', handleOfferSubmit);
+    });
+
+    async function handleOfferSubmit(e) {
+        e.preventDefault();
+        const btn   = document.getElementById('submit-offer-btn');
+        const label = document.getElementById('submit-offer-label');
+
+        label.textContent = 'Generazione codice...';
+        btn.disabled = true;
+
+        const nome     = document.getElementById('input-nome').value.trim();
+        const cognome  = document.getElementById('input-cognome').value.trim();
+        const email    = document.getElementById('input-email').value.trim();
+        const telefono = document.getElementById('input-telefono').value.trim();
+        const nascita  = document.getElementById('input-nascita').value;
+
+        // Generate unique redemption code
+        const code = FidelUp.generateCode(CONFIG_OFFER.codePrefix);
+
+        const payload = {
+            nome, cognome, email, telefono,
+            data_nascita:  nascita,
+            business:      CONFIG_OFFER.businessName,
+            meccanismo:    'offerta_di_benvenuto',
+            premio:        CONFIG_OFFER.prizeName,
+            codice:        code,
+            riscattato:    false,
+            timestamp:     new Date().toISOString()
+        };
+
+        await FidelUp.sendWebhook(CONFIG_OFFER.webhookUrl, payload);
+        showOfferSuccess(nome, code);
+    }
+
+    function showOfferSuccess(nome, code) {
+        document.getElementById('state-offer').classList.replace('active', 'hidden');
+
+        setTimeout(() => {
+            document.getElementById('state-success-offer').classList.replace('hidden', 'active');
+
+            // Personalise text
+            document.getElementById('success-offer-title').innerText    = `Bravo ${nome}! 🎉`;
+            document.getElementById('ticket-prize-name').innerText       = CONFIG_OFFER.prizeName;
+            document.getElementById('display-code').innerText            = code;
+            document.getElementById('ticket-footer-text').innerText      = CONFIG_OFFER.prizeDescription;
+
+            // Generate QR Code dynamically
+            const qrImg = document.getElementById('ticket-qr-img');
+            if (qrImg) {
+                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${code}&bgcolor=ffffff&color=0a0a0a`;
+                qrImg.style.display = 'block';
+            }
+
+            // Premium ticket style for "gratis / free / omaggio" prizes
+            if (/gratis|free|omaggio|gratuito/i.test(CONFIG_OFFER.prizeName)) {
+                document.getElementById('code-ticket').classList.add('premium');
+            }
+
+            // Copy-to-clipboard
+            document.getElementById('code-box-copy').addEventListener('click', () => {
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(code).then(() => flashToast());
+                } else {
+                    // Fallback
+                    const ta = document.createElement('textarea');
+                    ta.value = code;
+                    ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select(); document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    flashToast();
+                }
+            });
+
+            FidelUp.updateMascotText('Il tuo codice è pronto! 🎁 Mostralo al titolare!');
+            FidelUp.updateMascotImage('camaleon_feliz.webp');
+
+            // Confetti
+            if (window.confetti) {
+                confetti({ particleCount: 120, spread: 80, origin: { y: 0.55 } });
+                setTimeout(() => confetti({ particleCount: 60, spread: 120, origin: { y: 0.4 }, startVelocity: 20 }), 600);
+            }
+        }, 50);
+    }
+
+    function flashToast() {
+        const toast = document.getElementById('copy-toast');
+        if (!toast) return;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+</html>

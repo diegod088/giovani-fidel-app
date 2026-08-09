@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FidelUp — Club Clienti di Fiducia</title>
+    <meta name="description" content="Entra nel club esclusivo dei Clienti di Fiducia e ricevi offerte personalizzate, novità in anteprima e vantaggi dedicati.">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="fidelup-shared.css">
+    <style>
+        /* ── Club-specific styles ── */
+        body {
+            background-color: #FFFFFF !important;
+            background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="3" fill="%23FF5252" opacity="0.3"/><rect x="60" y="40" width="6" height="6" fill="%23448AFF" opacity="0.3" transform="rotate(45 63 43)"/><polygon points="80,10 85,20 75,20" fill="%2369F0AE" opacity="0.3"/><circle cx="30" cy="80" r="4" fill="%23FFD740" opacity="0.3"/></svg>');
+            background-size: 150px 150px;
+        }
+        .app-background { display: none; } /* Hide the default blobs */
+
+        .page-title {
+            text-align: center;
+            font-size: 32px;
+            font-family: 'Playfair Display', serif;
+            line-height: 1.2;
+            margin-bottom: 24px;
+        }
+        .page-title .line1 { color: #1A1A1A; font-weight: 700; display: block; }
+        .page-title .line2 { color: #D32F2F; font-weight: 700; display: block; }
+
+        .top-ribbon {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 4px 6px rgba(211, 47, 47, 0.3));
+        }
+
+        .form-container-red {
+            border: 2px solid var(--accent-primary, #D32F2F);
+            border-radius: 16px;
+            padding: 20px;
+            background: #FFFFFF;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(211, 47, 47, 0.08);
+        }
+
+        /* ── Form inputs override: solid colors for visibility ── */
+        .form-container-red .input-group input,
+        .form-container-red .input-group select {
+            background: #f9fafb !important;
+            border: 2px solid #d1d5db !important;
+            color: #111827 !important;
+            padding: 14px !important;
+        }
+        .form-container-red .input-group input:focus,
+        .form-container-red .input-group select:focus {
+            border-color: var(--accent-primary, #2E7D32) !important;
+            background: #ffffff !important;
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15) !important;
+        }
+        .form-container-red .input-group input::placeholder {
+            color: #9ca3af !important;
+            opacity: 1 !important;
+        }
+        .form-container-red .input-group label,
+        .form-container-red label:not(.custom-checkbox) {
+            color: #111827 !important;
+            font-weight: 700 !important;
+            font-size: 13px !important;
+        }
+        /* Date input label — always visible */
+        .form-container-red .date-label {
+            color: #111827 !important;
+            font-weight: 700 !important;
+            font-size: 13px !important;
+        }
+        .form-container-red .checkmark {
+            background: #f9fafb !important;
+            border: 2px solid #d1d5db !important;
+        }
+        .form-container-red .checkbox-text {
+            color: #374151 !important;
+            font-size: 13px !important;
+        }
+
+        .green-btn {
+            background: #2E7D32 !important;
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        .benefits-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+        .benefit-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #F9F9F9;
+            padding: 16px;
+            border-radius: 12px;
+        }
+        .benefit-row .icon {
+            font-size: 28px;
+        }
+        .benefit-row .text {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1A1A1A;
+            line-height: 1.4;
+        }
+
+        .footer-logo {
+            text-align: center;
+            margin-top: 30px;
+            padding-bottom: 20px;
+            font-size: 12px;
+            color: #1A1A1A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .footer-logo img {
+            width: 30px;
+            height: auto;
+        }
+
+        /* Success State — Club */
+        .success-club-header { margin-bottom: 20px; }
+        .member-card {
+            background: linear-gradient(135deg, #1A1A1A 0%, #333333 100%);
+            border-radius: 20px;
+            padding: 28px 24px;
+            width: 100%;
+            margin: 0 0 20px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,215,0, 0.35);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+        }
+        .member-card-label {
+            font-size: 9px; font-weight: 700; letter-spacing: 3px;
+            text-transform: uppercase; color: #FFD700; margin-bottom: 6px;
+        }
+        .member-card-title {
+            font-family: 'Playfair Display', serif; font-size: 22px;
+            font-weight: 700; color: #ffffff; margin-bottom: 4px;
+        }
+        .member-card-sub { font-size: 12px; color: rgba(255,255,255,0.5); }
+        .member-number {
+            position: absolute; bottom: 20px; right: 20px;
+            font-family: 'Playfair Display', serif; font-size: 13px;
+            color: rgba(255,215,0, 0.6); letter-spacing: 2px;
+        }
+        .success-desc-club {
+            font-size: 13px; color: #1A1A1A; line-height: 1.6;
+            margin-bottom: 20px; text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-background">
+        <div class="blob shape-1"></div>
+        <div class="blob shape-2"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-box">
+                <span class="logo-initial" id="dyn-logo-initial">·</span>
+            </div>
+            <h1 class="logo-text" id="dyn-brand-name">Caricando...</h1>
+            <p class="brand-subtitle" id="dyn-brand-subtitle">CARICANDO...</p>
+        </header>
+
+        <main class="glass-card">
+
+            <!-- STATE 1: Club presentation -->
+            <div id="state-club" class="state-view active">
+                <div class="top-ribbon">💝</div>
+                
+                <h1 class="page-title">
+                    <span class="line1">Diventa</span>
+                    <span class="line2">cliente di fiducia</span>
+                </h1>
+
+                <div class="form-container-red">
+                    <form id="club-form" style="width:100%; text-align:left;">
+                        <div class="form-row">
+                            <div class="input-group">
+                                <input type="text" id="input-nome" required placeholder=" " autocomplete="given-name">
+                                <label>Nome</label>
+                            </div>
+                            <div class="input-group">
+                                <input type="text" id="input-cognome" required placeholder=" " autocomplete="family-name">
+                                <label>Cognome</label>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <input type="email" id="input-email" required placeholder=" " autocomplete="email">
+                            <label>Indirizzo Email</label>
+                        </div>
+                        <div class="input-group">
+                            <input type="tel" id="input-telefono" placeholder=" " autocomplete="tel">
+                            <label>Numero di Telefono</label>
+                        </div>
+                        <div class="input-group">
+                            <input type="date" id="input-nascita" required placeholder=" ">
+                            <label class="date-label">Data di Nascita</label>
+                        </div>
+
+                        <label class="custom-checkbox">
+                            <input type="checkbox" id="consent-club" required>
+                            <span class="checkmark"></span>
+                            <span class="checkbox-text" id="dyn-consent-text-club">Acconsento a ricevere comunicazioni riservate e offerte personalizzate.</span>
+                        </label>
+
+                        <button type="submit" class="green-btn" id="submit-club-btn">
+                            <span id="submit-club-label">ISCRIVITI ORA</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="benefits-list">
+                    <div class="benefit-row">
+                        <div class="icon">✨</div>
+                        <div class="text">Novità in anteprima solo per te</div>
+                    </div>
+                    <div class="benefit-row">
+                        <div class="icon">🏷️</div>
+                        <div class="text">Offerte riservate — sconti esclusivi e dedicati</div>
+                    </div>
+                    <div class="benefit-row">
+                        <div class="icon">👑</div>
+                        <div class="text">Vantaggi esclusivi — premi e benefit solo per te</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATE 2: Success -->
+            <div id="state-success-club" class="state-view hidden">
+                <div class="success-club-header">
+                    <div class="success-circle">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    </div>
+                </div>
+                <h2 class="card-title" id="success-club-title">Benvenuto nel Club! 🎉</h2>
+                <p class="success-desc-club">Sei ufficialmente un <strong>Cliente di Fiducia</strong>. Da oggi riceverai ogni mese comunicazioni riservate, offerte personalizzate e novità in anteprima.</p>
+
+                <div class="member-card">
+                    <div class="member-card-shine"></div>
+                    <div class="member-card-label">Club Clienti di Fiducia</div>
+                    <div class="member-card-title" id="member-name-display">—</div>
+                    <div class="member-card-sub" id="dyn-business-member">—</div>
+                    <div class="member-number" id="member-number-display">#CF–0000</div>
+                </div>
+
+                <p class="success-desc-club" style="font-size:12px; opacity:0.8;">Controlla la tua email: ti abbiamo inviato un messaggio di benvenuto con tutti i dettagli del club.</p>
+
+                <button class="secondary-btn" onclick="window.location.reload()">Chiudi</button>
+            </div>
+
+        </main>
+
+        <div class="footer-logo">
+            Powered by FidelUp
+            <img src="camaleon_normal.webp" alt="FidelUp Chameleon Logo">
+        </div>
+    </div>
+
+    <!-- Mascot -->
+    <div id="mascot-container" class="mascot-container">
+        <div class="mascot-bubble">
+            <span class="quote-marks">"</span>
+            <span id="mascot-text">Iscriviti al club — i clienti fedeli meritano il meglio!</span>
+            <span class="quote-marks">"</span>
+            <div class="bubble-tail"></div>
+        </div>
+        <img src="camaleon_normal.webp" alt="FidelUp Mascot" class="mascot-img" id="mascot-img" onerror="this.src='https://placehold.co/120x160?text=🦎'">
+    </div>
+
+    <script src="fidelup-config.js"></script>
+    <script src="fidelup-shared.js"></script>
+    <script>
+    const RAW_CFG = window.FIDELUP_CONFIG || {};
+    const CONFIG_CLUB = {
+        theme: RAW_CFG.business?.theme || 'boutique',
+        businessName: RAW_CFG.business?.name || 'FidelUp Business',
+        businessSubtitle: 'CLIENTE DI FIDUCIA',
+        businessLogo: RAW_CFG.business?.logo || 'F',
+        webhookUrl: RAW_CFG.webhooks?.googleSheets || ''
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        FidelUp.applyTheme(window.FIDELUP_CONFIG);
+        FidelUp.populateHeader(CONFIG_CLUB);
+        FidelUp.setupMascot([
+            'I clienti fedeli valgono oro! ✨',
+            'Entra nel club e ricevi vantaggi esclusivi.',
+            'Solo per pochi selezionati — fai parte del gruppo!',
+            'La fedeltà paga sempre. Sempre.'
+        ]);
+
+        // Aggiorna testo consenso con nome attività
+        const consentEl = document.getElementById('dyn-consent-text-club');
+        if (consentEl) consentEl.innerText = `Acconsento a ricevere comunicazioni riservate e offerte personalizzate da ${CONFIG_CLUB.businessName}.`;
+
+        document.getElementById('club-form').addEventListener('submit', handleClubSubmit);
+    });
+
+    async function handleClubSubmit(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submit-club-btn');
+        const label = document.getElementById('submit-club-label');
+
+        label.textContent = 'Iscrizione in corso...';
+        btn.disabled = true;
+
+        const nome     = document.getElementById('input-nome').value.trim();
+        const cognome  = document.getElementById('input-cognome').value.trim();
+        const email    = document.getElementById('input-email').value.trim();
+        const telefono = document.getElementById('input-telefono').value.trim();
+        const nascita  = document.getElementById('input-nascita').value;
+
+        const memberNumber = 'CF–' + String(Date.now()).slice(-4);
+
+        const payload = {
+            nome, cognome, email, telefono,
+            data_nascita: nascita,
+            business: CONFIG_CLUB.businessName,
+            meccanismo: 'cliente_di_fiducia',
+            numero_membro: memberNumber,
+            timestamp: new Date().toISOString()
+        };
+
+        // Invio webhook resiliente (reutilizando utilidad compartida)
+        await FidelUp.sendWebhook(CONFIG_CLUB.webhookUrl, payload);
+
+        showClubSuccess(nome, cognome, memberNumber);
+    }
+
+    function showClubSuccess(nome, cognome, memberNumber) {
+        document.getElementById('state-club').classList.replace('active', 'hidden');
+
+        setTimeout(() => {
+            document.getElementById('state-success-club').classList.replace('hidden', 'active');
+            document.getElementById('success-club-title').innerText = `Benvenuto ${nome}! 🎉`;
+            document.getElementById('member-name-display').innerText = `${nome} ${cognome}`;
+            document.getElementById('dyn-business-member').innerText = CONFIG_CLUB.businessName;
+            document.getElementById('member-number-display').innerText = `#${memberNumber}`;
+
+            FidelUp.updateMascotText('Ora sei dei nostri! 🦎⭐ Controlla la tua email!');
+            FidelUp.updateMascotImage('camaleon_feliz.webp');
+
+            if (window.confetti) {
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }
+        }, 50);
+    }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+</html>
