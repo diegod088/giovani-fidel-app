@@ -29,6 +29,10 @@ if not FIDELUP_ADMIN_TOKEN:
 # Admin username (puede sobreescribirse con FIDELUP_ADMIN_USER)
 FIDELUP_ADMIN_USER = os.environ.get('FIDELUP_ADMIN_USER', 'admin')
 
+# ── Webhook Maestro (opcional — si no se define, se deja el placeholder) ────────
+# Configura con: export FIDELUP_MASTER_WEBHOOK='https://script.google.com/...'
+FIDELUP_MASTER_WEBHOOK = os.environ.get('FIDELUP_MASTER_WEBHOOK', '')
+
 # ── Sesiones en memoria {token: expires_at} ───────────────────────────────────
 SESSION_TTL = 8 * 3600  # 8 horas
 _sessions: dict = {}  # { session_token: expires_at_unix }
@@ -215,7 +219,8 @@ def add_business(data):
     if re.search(r'[\'"]' + re.escape(biz_id) + r'[\'"]', content):
         return {'success': False, 'error': f"L'attività '{biz_id}' esiste già nella configurazione."}
 
-    # — Parse features (valores booleanos — no son strings, no necesitan js()) —
+    # — Webhook: usar el Maestro si no se proporciona uno específico —
+    webhook_url = data.get('webhook', '').strip() or FIDELUP_MASTER_WEBHOOK or 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT_MASTER'
     features = data.get('features', {'ruleta': True, 'offerta': True, 'club': True})
     features_str = (
         f"ruleta: {'true' if features.get('ruleta') else 'false'}, "
@@ -282,9 +287,9 @@ def add_business(data):
         // — Servizi Attivi —
         features: {{ {features_str} }},
 
-        // — Webhook (Google Apps Script) —
+        // — Webhook (Maestro Global — no requiere configuración por negocio) —
         webhooks: {{
-            googleSheets: {js(data.get('webhook', 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT'))}
+            googleSheets: {js(webhook_url)}
         }},
 
         // — Ruota: premi —

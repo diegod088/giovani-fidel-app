@@ -231,50 +231,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     let isEditing = false;
     let editingBizId = null;
 
-    // ═══════════════ TEST WEBHOOK ═══════════════
-    const testWebhookBtn = document.getElementById('testWebhookBtn');
-    if (testWebhookBtn) {
-        testWebhookBtn.addEventListener('click', async () => {
-            const url = document.getElementById('bizWebhook').value.trim();
-            if (!url) {
-                showToast('error', 'Attenzione', 'Inserisci prima l\\'URL del Webhook.');
-                return;
+    // ═══════════════ ESTADO WEBHOOK MAESTRO ═══════════════
+    // Cargar fidelup-config.js en background para leer el Webhook Maestro
+    // y mostrarlo en el recuadro informativo del formulario.
+    (function showMasterWebhookStatus() {
+        const el = document.getElementById('webhookStatusUrl');
+        if (!el) return;
+        const s = document.createElement('script');
+        s.src = '/fidelup-config.js?v=' + Date.now();
+        s.onload = () => {
+            const url = window.FIDELUP_MASTER_WEBHOOK || '';
+            const box = document.getElementById('webhookStatusBox');
+            if (url && url !== 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT_MASTER') {
+                el.textContent = url;
+                if (box) box.style.background = '#f0faf0';
+            } else {
+                el.textContent = '⚠️ Non configurato. Modifica fidelup-config.js e imposta FIDELUP_MASTER_WEBHOOK.';
+                el.style.color = '#b71c1c';
+                if (box) { box.style.background = '#fff3f3'; box.style.borderColor = '#f44336'; }
+                // Cambia el ícono
+                const icon = box ? box.querySelector('span') : null;
+                if (icon) icon.textContent = '⚠️';
+                box.querySelector('div > div:first-child').textContent = 'Webhook Maestro Non Configurato';
+                box.querySelector('div > div:first-child').style.color = '#b71c1c';
             }
-            if (!url.startsWith('https://script.google.com/')) {
-                showToast('error', 'URL Non Valido', 'L\\'URL deve essere di Google Apps Script (https://script.google.com/...)');
-                return;
-            }
-
-            testWebhookBtn.disabled = true;
-            testWebhookBtn.textContent = '⏳...';
-
-            try {
-                const res = await fetch('/api/test-webhook', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include',
-                    body: JSON.stringify({ url })
-                });
-
-                if (res.status === 401) {
-                    await handleUnauthorized();
-                    return;
-                }
-
-                const result = await res.json();
-                if (result.success) {
-                    showToast('success', 'Test Superato', result.message);
-                } else {
-                    showToast('error', 'Test Fallito', result.error || 'Il server non ha risposto correttamente.');
-                }
-            } catch (err) {
-                showToast('error', 'Errore', 'Impossibile contattare il server admin.');
-            } finally {
-                testWebhookBtn.disabled = false;
-                testWebhookBtn.textContent = '🔌 Test';
-            }
-        });
-    }
+        };
+        document.head.appendChild(s);
+    })();
 
     // ═══════════════ INVIO FORM → API ═══════════════
     const form = document.getElementById('businessForm');
@@ -305,7 +288,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             logo: document.getElementById('bizLogo').value.trim() || id[0].toUpperCase(),
             category: document.getElementById('bizCategory').value,
             dashboardKey: document.getElementById('bizDashboardKey').value.trim(),
-            webhook: document.getElementById('bizWebhook').value.trim(),
+            // webhook no se incluye — el servidor usa FIDELUP_MASTER_WEBHOOK automáticamente
             colorPrimary: document.getElementById('colorPrimary').value,
             colorSecondary: document.getElementById('colorSecondary').value,
             colorBackground: document.getElementById('colorBackground').value,

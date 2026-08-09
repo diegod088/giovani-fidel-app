@@ -92,22 +92,20 @@
                             </div>
                         </section>
 
-                        <!-- Step 2: Webhook -->
+                        <!-- Step 2: Webhook Maestro (solo informativo) -->
                         <section class="form-section">
                             <div class="section-header">
                                 <span class="step-badge">2</span>
                                 <div>
                                     <h3>Backend (Google Sheets)</h3>
-                                    <p>URL del Google Apps Script dell'attività</p>
+                                    <p>Webhook Maestro — condiviso da tutti i negozi</p>
                                 </div>
                             </div>
-                            <div class="input-grid">
-                                <div class="input-group full-width">
-                                    <label for="bizWebhook">URL Webhook Google Apps Script</label>
-                                    <div style="display: flex; gap: 10px; width: 100%;">
-                                        <input type="url" id="bizWebhook" placeholder="https://script.google.com/macros/s/.../exec" style="flex: 1;">
-                                        <button type="button" id="testWebhookBtn" class="btn-secondary" style="padding: 0 16px; border-radius: 8px; white-space: nowrap;">🔌 Test</button>
-                                    </div>
+                            <div id="webhookStatusBox" style="padding: 16px; border-radius: 10px; background: #f0faf0; border: 1.5px solid #4caf50; display: flex; align-items: center; gap: 12px; font-size: 14px;">
+                                <span style="font-size: 1.8rem;">&#x1F517;</span>
+                                <div>
+                                    <div style="font-weight: 700; color: #1b5e20;">Webhook Maestro Configurato</div>
+                                    <div id="webhookStatusUrl" style="color: #555; font-size: 12px; word-break: break-all;">Caricamento...</div>
                                 </div>
                             </div>
                         </section>

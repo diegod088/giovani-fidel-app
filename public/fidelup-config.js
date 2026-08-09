@@ -1,14 +1,17 @@
 /**
  * ============================================================
- * FIDELUP — CONFIGURACIÓN MULTI-NEGOCIO (Multi-Tenant)
+ * FIDELUP — CONFIGURACIÓN MULTI-NEGOCIO (Multi-Tenant v4)
  * ============================================================
- * INSTRUCCIONES PARA AGREGAR UN NUEVO NEGOCIO:
- *  1. Copia un bloque existente dentro de BUSINESSES
- *  2. Asigna un 'id' único (todo minúsculas, sin espacios)
- *  3. Configura todos los campos del negocio
- *  4. El negocio recibirá su URL: ?negocio=TU_ID
+ * UN solo Webhook Maestro sirve a TODOS los negocios.
+ * Configura FIDELUP_MASTER_WEBHOOK una vez aquí abajo.
+ * El negocioId se envía automáticamente con cada request.
  * ============================================================
  */
+
+// ── WEBHOOK MAESTRO (Google Apps Script Único) ────────────────────
+// Copia aquí la URL de tu único Google Apps Script.
+// Todos los negocios enviarán sus datos a esta misma URL.
+window.FIDELUP_MASTER_WEBHOOK = 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT_MASTER';
 
 window.FIDELUP_BUSINESSES = {
 
@@ -36,12 +39,7 @@ window.FIDELUP_BUSINESSES = {
             text: '#1E1A17'
         },
 
-        // — Webhook (Google Apps Script de ESTE negocio) —
-        webhooks: {
-            // ⚠️ REEMPLAZAR con la URL real del webhook de Google Apps Script.
-            // Esta URL NO debe commitearse en el repo — ver README_MULTI_NEGOCIO.md.
-            googleSheets: 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT_GIOVANI'
-        },
+        // — Webhook (se hereda del MAESTRO global) —
 
         // — Ruleta: premios específicos para barbería —
         ruleta: {
@@ -103,9 +101,8 @@ window.FIDELUP_BUSINESSES = {
             text: '#1a0a00'
         },
 
-        webhooks: {
-            googleSheets: 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT_DEL_RESTAURANTE'
-        },
+
+        // — Webhook (se hereda del MAESTRO global) —
 
         ruleta: {
             prizes: [
@@ -163,9 +160,8 @@ window.FIDELUP_BUSINESSES = {
             text: '#1a0033'
         },
 
-        webhooks: {
-            googleSheets: 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT_DE_LA_BOUTIQUE'
-        },
+
+        // — Webhook (se hereda del MAESTRO global) —
 
         ruleta: {
             prizes: [
@@ -210,43 +206,33 @@ window.FIDELUP_BUSINESSES = {
 
 // ──────────────────────────────────────────────────────────────
 // SISTEMA DE RESOLUCIÓN AUTOMÁTICA DE CONFIGURACIÓN
-// Lee el parámetro ?negocio=XXX de la URL para cargar la config
-// correcta. Si no hay parámetro, usa el primero disponible.
 // ──────────────────────────────────────────────────────────────
 (function () {
     const params  = new URLSearchParams(window.location.search);
     const bizId   = params.get('negocio') || params.get('business') || '';
     const found   = window.FIDELUP_BUSINESSES[bizId];
+    const biz     = found || window.FIDELUP_BUSINESSES[Object.keys(window.FIDELUP_BUSINESSES)[0]];
 
-    // Compatibilidad retroactiva: expone window.FIDELUP_CONFIG
-    // para no romper scripts existentes (fidelup-shared.js, script.js, etc.)
-    if (found) {
-        window.FIDELUP_CONFIG = buildCompatConfig(found);
-        window.FIDELUP_ACTIVE = found;
-    } else {
-        // Fallback: toma el primer negocio disponible
-        const firstKey = Object.keys(window.FIDELUP_BUSINESSES)[0];
-        const first    = window.FIDELUP_BUSINESSES[firstKey];
-        window.FIDELUP_CONFIG = buildCompatConfig(first);
-        window.FIDELUP_ACTIVE = first;
-        console.warn('[FidelUp] Negocio no encontrado en URL. Cargando:', firstKey);
-    }
+    if (!found) console.warn('[FidelUp] Negocio no encontrado en URL. Cargando el primero disponible.');
 
-    function buildCompatConfig(biz) {
-        return {
-            business: {
-                id:       biz.id,
-                name:     biz.name,
-                subtitle: biz.subtitle,
-                logo:     biz.logo,
-                theme:    biz.category,
-                colors:   biz.colors
-            },
-            webhooks:  biz.webhooks,
-            ruleta:    biz.ruleta,
-            offerta:   biz.offerta,
-            club:      biz.club,
-            mascotQuotes: biz.mascotQuotes || []
-        };
-    }
+    // Inyectar el webhook maestro en cada negocio, sin tocar el objeto original
+    const master = window.FIDELUP_MASTER_WEBHOOK || '';
+    biz.webhooks = { googleSheets: master };
+
+    window.FIDELUP_ACTIVE = biz;
+    window.FIDELUP_CONFIG = {
+        business: {
+            id:       biz.id,
+            name:     biz.name,
+            subtitle: biz.subtitle,
+            logo:     biz.logo,
+            theme:    biz.category,
+            colors:   biz.colors
+        },
+        webhooks:     biz.webhooks,
+        ruleta:       biz.ruleta,
+        offerta:      biz.offerta,
+        club:         biz.club,
+        mascotQuotes: biz.mascotQuotes || []
+    };
 })();
