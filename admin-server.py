@@ -477,6 +477,25 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
             biz_id = data.get('id', '')
             result = delete_business(biz_id)
             self._send_json(result)
+        elif self.path == '/api/test-webhook':
+            import urllib.request
+            import urllib.error
+            url = data.get('url', '').strip()
+            if not url.startswith('https://script.google.com/'):
+                self._send_json({'success': False, 'error': 'L\\'URL deve iniziare con https://script.google.com/'})
+                return
+            try:
+                req = urllib.request.Request(url, headers={'User-Agent': 'FidelUp Admin'})
+                with urllib.request.urlopen(req, timeout=8) as response:
+                    # Google Scripts suele hacer redirecciones y devolver 200
+                    if response.status == 200:
+                        self._send_json({'success': True, 'message': '✅ Webhook connesso e funzionante!'})
+                    else:
+                        self._send_json({'success': False, 'error': f'Codice inatteso: {response.status}'})
+            except urllib.error.URLError as e:
+                self._send_json({'success': False, 'error': f'Errore di connessione: {str(e.reason)}'})
+            except Exception as e:
+                self._send_json({'success': False, 'error': f'Errore imprevisto: {str(e)}'})
         else:
             self._send_json({'success': False, 'error': 'Endpoint non trovato'}, 404)
 

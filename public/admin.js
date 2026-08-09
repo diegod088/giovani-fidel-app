@@ -231,6 +231,51 @@ document.addEventListener('DOMContentLoaded', async () => {
     let isEditing = false;
     let editingBizId = null;
 
+    // ═══════════════ TEST WEBHOOK ═══════════════
+    const testWebhookBtn = document.getElementById('testWebhookBtn');
+    if (testWebhookBtn) {
+        testWebhookBtn.addEventListener('click', async () => {
+            const url = document.getElementById('bizWebhook').value.trim();
+            if (!url) {
+                showToast('error', 'Attenzione', 'Inserisci prima l\\'URL del Webhook.');
+                return;
+            }
+            if (!url.startsWith('https://script.google.com/')) {
+                showToast('error', 'URL Non Valido', 'L\\'URL deve essere di Google Apps Script (https://script.google.com/...)');
+                return;
+            }
+
+            testWebhookBtn.disabled = true;
+            testWebhookBtn.textContent = '⏳...';
+
+            try {
+                const res = await fetch('/api/test-webhook', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ url })
+                });
+
+                if (res.status === 401) {
+                    await handleUnauthorized();
+                    return;
+                }
+
+                const result = await res.json();
+                if (result.success) {
+                    showToast('success', 'Test Superato', result.message);
+                } else {
+                    showToast('error', 'Test Fallito', result.error || 'Il server non ha risposto correttamente.');
+                }
+            } catch (err) {
+                showToast('error', 'Errore', 'Impossibile contattare il server admin.');
+            } finally {
+                testWebhookBtn.disabled = false;
+                testWebhookBtn.textContent = '🔌 Test';
+            }
+        });
+    }
+
     // ═══════════════ INVIO FORM → API ═══════════════
     const form = document.getElementById('businessForm');
     const submitBtn = document.getElementById('submitBtn');

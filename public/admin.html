@@ -104,7 +104,10 @@
                             <div class="input-grid">
                                 <div class="input-group full-width">
                                     <label for="bizWebhook">URL Webhook Google Apps Script</label>
-                                    <input type="url" id="bizWebhook" placeholder="https://script.google.com/macros/s/.../exec">
+                                    <div style="display: flex; gap: 10px; width: 100%;">
+                                        <input type="url" id="bizWebhook" placeholder="https://script.google.com/macros/s/.../exec" style="flex: 1;">
+                                        <button type="button" id="testWebhookBtn" class="btn-secondary" style="padding: 0 16px; border-radius: 8px; white-space: nowrap;">🔌 Test</button>
+                                    </div>
                                 </div>
                             </div>
                         </section>
