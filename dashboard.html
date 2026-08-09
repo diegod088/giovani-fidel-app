@@ -457,6 +457,19 @@
         (function() {
             'use strict';
 
+            // ── Escaping seguro para evitar XSS almacenado ──────────────────
+            // Aplicar a TODOS los datos de usuario/backend antes de insertarlos
+            // en innerHTML. Escapa los 5 caracteres especiales de HTML.
+            function escapeHtml(str) {
+                if (str == null) return '';
+                return String(str)
+                    .replace(/&/g,  '&amp;')
+                    .replace(/</g,  '&lt;')
+                    .replace(/>/g,  '&gt;')
+                    .replace(/"/g,  '&quot;')
+                    .replace(/'/g,  '&#x27;');
+            }
+
             // ── Multi-Tenant: carga el negocio activo ──
             const BIZ = window.FIDELUP_ACTIVE || {};
             const CFG = window.FIDELUP_CONFIG || {};
@@ -639,13 +652,20 @@
                     const data = await apiCall('clients', { limit: 20 });
                     if (data.success && data.clients.length > 0) {
                         list.innerHTML = data.clients.map(c => {
-                            const init = ((c.nome||'?')[0] + (c.cognome||'?')[0]).toUpperCase();
-                            const isClub = c.tipo === 'Club';
+                            // Escapar TODOS los campos de usuario antes de insertar en innerHTML
+                            const nome    = escapeHtml(c.nome);
+                            const cognome = escapeHtml(c.cognome);
+                            const email   = escapeHtml(c.email);
+                            const tipo    = escapeHtml(c.tipo);
+                            // Las iniciales se construyen de los valores ya escapados
+                            const init = ((nome[0] || '?') + (cognome[0] || '?')).toUpperCase();
+                            const isClub = c.tipo === 'Club'; // comparación con dato original
                             const tagSrc = isClub ? 'tag-gold' : 'tag-neutral';
-                            
+
                             let tagStatus = '';
                             if (c.riscattato) {
                                 const isOk = String(c.riscattato).includes('✅');
+                                // El texto 'Riscattato'/'In attesa' es fijo — no viene del usuario
                                 tagStatus = `<span class="tag ${isOk ? 'tag-success' : 'tag-error'}">${isOk ? 'Riscattato' : 'In attesa'}</span>`;
                             }
 
@@ -653,10 +673,10 @@
                             <div class="list-item">
                                 <div class="avatar">${init}</div>
                                 <div class="item-content">
-                                    <div class="item-title">${c.nome} ${c.cognome}</div>
-                                    <div class="item-subtitle">${c.email}</div>
+                                    <div class="item-title">${nome} ${cognome}</div>
+                                    <div class="item-subtitle">${email}</div>
                                     <div class="tags-row">
-                                        <span class="tag ${tagSrc}">${c.tipo}</span>
+                                        <span class="tag ${tagSrc}">${tipo}</span>
                                         ${tagStatus}
                                     </div>
                                 </div>
@@ -666,7 +686,7 @@
                         list.innerHTML = `<div class="empty-state"><i data-lucide="users"></i><p>Nessun cliente registrato ancora.</p></div>`;
                         lucide.createIcons();
                     } else {
-                        list.innerHTML = `<div class="empty-state"><i data-lucide="alert-circle"></i><p>${data.error || 'Errore nel recupero dati.'}</p></div>`;
+                        list.innerHTML = `<div class="empty-state"><i data-lucide="alert-circle"></i><p>${escapeHtml(data.error) || 'Errore nel recupero dati.'}</p></div>`;
                         lucide.createIcons();
                     }
                 } catch(e) {
@@ -698,12 +718,12 @@
                     fb.style.display = 'flex';
                     if (data.success) {
                         fb.className = 'toast-msg success';
-                        fb.innerHTML = `<i data-lucide="check-circle" size="18"></i> ${data.message}`;
+                        fb.innerHTML = `<i data-lucide="check-circle" size="18"></i> ${escapeHtml(data.message)}`;
                         input.value = '';
                         loadData();
                     } else {
                         fb.className = 'toast-msg error';
-                        fb.innerHTML = `<i data-lucide="alert-triangle" size="18"></i> ${data.error}`;
+                        fb.innerHTML = `<i data-lucide="alert-triangle" size="18"></i> ${escapeHtml(data.error)}`;
                     }
                     lucide.createIcons();
                 } catch(e) {

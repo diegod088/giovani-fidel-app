@@ -6,6 +6,17 @@
  * Nessun segreto viene mai memorizzato o esposto nel codice JS client.
  */
 
+// ═════════════════ UTILITÀ ═════════════════
+function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str)
+        .replace(/&/g,  '&amp;')
+        .replace(/</g,  '&lt;')
+        .replace(/>/g,  '&gt;')
+        .replace(/"/g,  '&quot;')
+        .replace(/'/g,  '&#x27;');
+}
+
 // ═════════════════ LOGIN / SESSIONE ═════════════════
 
 /**
@@ -354,23 +365,29 @@ document.addEventListener('DOMContentLoaded', async () => {
             result.businesses.forEach(biz => {
                 const card = document.createElement('div');
                 card.className = 'biz-card';
+                
+                // Escapar campos propensos a XSS (aunque el ID ya se valida en backend, es buena práctica)
+                const safeId = escapeHtml(biz.id);
+                const safeName = escapeHtml(biz.name);
+                const safeCategory = escapeHtml(biz.category);
+                
                 card.innerHTML = `
                     <div class="biz-card-header">
-                        <div class="biz-avatar">${biz.id[0].toUpperCase()}</div>
+                        <div class="biz-avatar">${safeId ? safeId[0].toUpperCase() : '?'}</div>
                         <div class="biz-info">
-                            <h4>${biz.name}</h4>
-                            <div class="biz-category">${categoryIcons[biz.category] || '🏢'} ${biz.category} — ID: ${biz.id}</div>
+                            <h4>${safeName}</h4>
+                            <div class="biz-category">${categoryIcons[biz.category] || '🏢'} ${safeCategory} — ID: ${safeId}</div>
                         </div>
                     </div>
                     <div class="biz-links">
-                        ${(!biz.features || biz.features.ruleta) ? `<a href="/index.html?negocio=${biz.id}" target="_blank" class="biz-link">🎰 Pagina Cliente</a>` : ''}
-                        <a href="/dashboard.html?negocio=${biz.id}" target="_blank" class="biz-link">📊 Dashboard Attività</a>
-                        ${(!biz.features || biz.features.offerta) ? `<a href="/offerta-di-benvenuto.html?negocio=${biz.id}" target="_blank" class="biz-link">🎁 Offerta di Benvenuto</a>` : ''}
-                        ${(!biz.features || biz.features.club) ? `<a href="/cliente-di-fiducia.html?negocio=${biz.id}" target="_blank" class="biz-link">🤝 Club Fedeltà</a>` : ''}
+                        ${(!biz.features || biz.features.ruleta) ? `<a href="/index.html?negocio=${safeId}" target="_blank" class="biz-link">🎰 Pagina Cliente</a>` : ''}
+                        <a href="/dashboard.html?negocio=${safeId}" target="_blank" class="biz-link">📊 Dashboard Attività</a>
+                        ${(!biz.features || biz.features.offerta) ? `<a href="/offerta-di-benvenuto.html?negocio=${safeId}" target="_blank" class="biz-link">🎁 Offerta di Benvenuto</a>` : ''}
+                        ${(!biz.features || biz.features.club) ? `<a href="/cliente-di-fiducia.html?negocio=${safeId}" target="_blank" class="biz-link">🤝 Club Fedeltà</a>` : ''}
                     </div>
                     <div class="biz-actions">
-                        <button class="btn-secondary" style="font-size: 12px; padding: 8px 16px; border-radius: 6px; cursor: pointer;" onclick="editBusiness('${biz.id}')">✏️ Modifica</button>
-                        <button class="btn-danger" onclick="deleteBusiness('${biz.id}')">🗑️ Elimina</button>
+                        <button class="btn-secondary" style="font-size: 12px; padding: 8px 16px; border-radius: 6px; cursor: pointer;" onclick="editBusiness('${safeId}')">✏️ Modifica</button>
+                        <button class="btn-danger" onclick="deleteBusiness('${safeId}')">🗑️ Elimina</button>
                     </div>
                 `;
                 container.appendChild(card);
@@ -552,10 +569,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             Object.entries(result.urls).forEach(([key, url]) => {
                 // Si la URL es null o vacía (porque el feature está desactivado), no la mostramos
                 if (url) {
+                    const safeUrl = escapeHtml(url);
+                    const safeLabel = escapeHtml(urlLabels[key] || key);
                     urlsEl.innerHTML += `
                         <div class="modal-url-item">
-                            <span class="modal-url-label">${urlLabels[key] || key}</span>
-                            <a href="/${url}" target="_blank" class="modal-url-value">${url}</a>
+                            <span class="modal-url-label">${safeLabel}</span>
+                            <a href="/${safeUrl}" target="_blank" class="modal-url-value">${safeUrl}</a>
                         </div>
                     `;
                 }
