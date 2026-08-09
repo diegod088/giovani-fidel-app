@@ -487,7 +487,7 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
             import urllib.error
             url = data.get('url', '').strip()
             if not url.startswith('https://script.google.com/'):
-                self._send_json({'success': False, 'error': 'L\\'URL deve iniziare con https://script.google.com/'})
+                self._send_json({'success': False, 'error': "L'URL deve iniziare con https://script.google.com/"})
                 return
             try:
                 req = urllib.request.Request(url, headers={'User-Agent': 'FidelUp Admin'})
