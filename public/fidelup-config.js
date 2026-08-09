@@ -11,7 +11,7 @@
 // ── WEBHOOK MAESTRO (Google Apps Script Único) ────────────────────
 // Copia aquí la URL de tu único Google Apps Script.
 // Todos los negocios enviarán sus datos a esta misma URL.
-window.FIDELUP_MASTER_WEBHOOK = 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT_MASTER';
+window.FIDELUP_MASTER_WEBHOOK = 'https://script.google.com/macros/s/AKfycbyT7X1VFb9vURF6R-V7to4PbLt2FOCjHEDjQK9A2RLCdfDgGCiKMmeFMaIVLnt_Jtjd/exec';
 
 window.FIDELUP_BUSINESSES = {
 
