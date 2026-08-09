@@ -1,9 +1,134 @@
 /**
  * FidelUp Admin Panel — 100% Automatizzato (IT)
  * Si connette con admin-server.py per scrivere direttamente in fidelup-config.js
+ *
+ * Autenticazione: cookie HttpOnly emessa dal server al login.
+ * Nessun segreto viene mai memorizzato o esposto nel codice JS client.
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+// ═════════════════ LOGIN / SESSIONE ═════════════════
+
+/**
+ * Mostra l'overlay di login e lo gestisce.
+ * Risolve la promise quando il login ha successo.
+ */
+function showLoginScreen() {
+    return new Promise((resolve) => {
+        // Crea overlay se non esiste
+        let overlay = document.getElementById('loginOverlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'loginOverlay';
+            overlay.style.cssText = [
+                'position:fixed', 'inset:0', 'z-index:9999',
+                'display:flex', 'align-items:center', 'justify-content:center',
+                'background:rgba(10,14,20,0.92)', 'backdrop-filter:blur(8px)'
+            ].join(';');
+            overlay.innerHTML = `
+                <div style="
+                    background:#1a1f2e; border:1px solid #2e7d32; border-radius:16px;
+                    padding:40px 48px; width:340px; box-shadow:0 24px 64px rgba(0,0,0,0.6);
+                    font-family:inherit; color:#fff;
+                ">
+                    <div style="text-align:center; margin-bottom:28px;">
+                        <div style="font-size:2.5rem; margin-bottom:8px;">🔐</div>
+                        <h2 style="margin:0; font-size:1.3rem; color:#4caf50;">FidelUp Admin</h2>
+                        <p style="margin:6px 0 0; font-size:.85rem; color:#888;">Accesso al pannello di amministrazione</p>
+                    </div>
+                    <form id="loginForm" autocomplete="on">
+                        <div style="margin-bottom:16px;">
+                            <label style="display:block; font-size:.8rem; color:#aaa; margin-bottom:6px;">Utente</label>
+                            <input id="loginUser" type="text" autocomplete="username"
+                                style="width:100%; box-sizing:border-box; padding:10px 14px; border-radius:8px;
+                                       background:#111827; border:1px solid #374151; color:#fff; font-size:.95rem;"
+                                placeholder="admin"
+                            >
+                        </div>
+                        <div style="margin-bottom:24px;">
+                            <label style="display:block; font-size:.8rem; color:#aaa; margin-bottom:6px;">Password</label>
+                            <input id="loginPass" type="password" autocomplete="current-password"
+                                style="width:100%; box-sizing:border-box; padding:10px 14px; border-radius:8px;
+                                       background:#111827; border:1px solid #374151; color:#fff; font-size:.95rem;"
+                                placeholder="••••••••"
+                            >
+                        </div>
+                        <div id="loginError" style="display:none; margin-bottom:16px; padding:10px 14px;
+                            background:#3b1f1f; border:1px solid #7f1d1d; border-radius:8px;
+                            color:#f87171; font-size:.85rem;">
+                        </div>
+                        <button type="submit" id="loginBtn"
+                            style="width:100%; padding:12px; border-radius:8px; border:none; cursor:pointer;
+                                   background:#2e7d32; color:#fff; font-size:1rem; font-weight:600;
+                                   transition:background .2s;"
+                        >Accedi</button>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+        } else {
+            overlay.style.display = 'flex';
+        }
+
+        const loginForm  = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+        const loginBtn   = document.getElementById('loginBtn');
+        document.getElementById('loginUser').focus();
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Accesso in corso...';
+            loginError.style.display = 'none';
+
+            const username = document.getElementById('loginUser').value.trim();
+            const password = document.getElementById('loginPass').value;
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',   // necesario para recibir/enviar cookies
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    overlay.style.display = 'none';
+                    document.getElementById('loginPass').value = '';
+                    resolve();
+                } else {
+                    loginError.textContent = data.error || 'Credenziali non valide.';
+                    loginError.style.display = 'block';
+                }
+            } catch {
+                loginError.textContent = 'Impossibile connettersi al server.';
+                loginError.style.display = 'block';
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Accedi';
+            }
+        });
+    });
+}
+
+/** Redirige al login si una respuesta protegida devuelve 401. */
+async function handleUnauthorized() {
+    await showLoginScreen();
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+
+    // ═════════════════ VERIFICA SESSIONE ═════════════════
+    try {
+        const sessionRes = await fetch('/api/session', { credentials: 'include' });
+        const sessionData = await sessionRes.json();
+        if (!sessionData.authenticated) {
+            await showLoginScreen();
+        }
+    } catch {
+        // Si el servidor no responde, mostrar login igualmente
+        await showLoginScreen();
+    }
 
     // ═══════════════ NAVIGAZIONE TAB ═══════════════
     const navItems = document.querySelectorAll('.nav-item[data-tab]');
@@ -159,9 +284,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const endpoint = isEditing ? '/api/businesses/update' : '/api/businesses/add';
             const res = await fetch(endpoint, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'admin123' },
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
                 body: JSON.stringify(payload)
             });
+
+            if (res.status === 401) {
+                await handleUnauthorized();
+                return;
+            }
 
             const result = await res.json();
 
@@ -364,9 +495,15 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const res = await fetch('/api/businesses/delete', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'admin123' },
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
                 body: JSON.stringify({ id: bizId })
             });
+
+            if (res.status === 401) {
+                await handleUnauthorized();
+                return;
+            }
             const result = await res.json();
 
             if (result.success) {

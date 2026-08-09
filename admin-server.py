@@ -8,10 +8,70 @@ import http.server
 import json
 import os
 import re
+import secrets
 import socketserver
+import time
 
 PORT = 8081
 CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fidelup-config.js')
+
+# ── Seguridad: fail-fast si no hay token definido ─────────────────────────────
+FIDELUP_ADMIN_TOKEN = os.environ.get('FIDELUP_ADMIN_TOKEN')
+if not FIDELUP_ADMIN_TOKEN:
+    raise SystemExit(
+        "\n[ERROR] La variable de entorno FIDELUP_ADMIN_TOKEN no está definida.\n"
+        "  Ejemplo: export FIDELUP_ADMIN_TOKEN='$(openssl rand -hex 32)'\n"
+        "  El servidor no arranca sin ella para evitar credenciales por defecto inseguras.\n"
+    )
+
+# Admin username (puede sobreescribirse con FIDELUP_ADMIN_USER)
+FIDELUP_ADMIN_USER = os.environ.get('FIDELUP_ADMIN_USER', 'admin')
+
+# ── Sesiones en memoria {token: expires_at} ───────────────────────────────────
+SESSION_TTL = 8 * 3600  # 8 horas
+_sessions: dict = {}  # { session_token: expires_at_unix }
+
+
+def _create_session() -> str:
+    """Genera un token de sesión aleatorio y lo guarda en memoria."""
+    _purge_expired_sessions()
+    token = secrets.token_hex(32)
+    _sessions[token] = time.time() + SESSION_TTL
+    return token
+
+
+def _is_valid_session(token: str) -> bool:
+    """Devuelve True si el token de sesión existe y no ha expirado."""
+    expires_at = _sessions.get(token)
+    if not expires_at:
+        return False
+    if time.time() > expires_at:
+        _sessions.pop(token, None)
+        return False
+    return True
+
+
+def _revoke_session(token: str) -> None:
+    """Invalida un token de sesión."""
+    _sessions.pop(token, None)
+
+
+def _purge_expired_sessions() -> None:
+    """Limpia sesiones expiradas para no acumular memoria."""
+    now = time.time()
+    expired = [t for t, exp in _sessions.items() if now > exp]
+    for t in expired:
+        del _sessions[t]
+
+
+def _get_session_cookie(headers) -> str:
+    """Extrae el valor de la cookie 'session' de las cabeceras HTTP."""
+    cookie_header = headers.get('Cookie', '')
+    for part in cookie_header.split(';'):
+        part = part.strip()
+        if part.startswith('session='):
+            return part[len('session='):]
+    return ''
 
 
 def read_businesses():
@@ -203,36 +263,100 @@ def delete_business(biz_id):
 
 class AdminHandler(http.server.SimpleHTTPRequestHandler):
     """Handler personalizzato con API REST."""
-    
+
+    # ── Cabeceras CORS comunes ────────────────────────────────────────────────
+    def _cors_headers(self):
+        self.send_header('Access-Control-Allow-Origin', 'http://localhost:8081')
+        self.send_header('Access-Control-Allow-Credentials', 'true')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.send_header('Vary', 'Origin')
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._cors_headers()
+        self.end_headers()
+
     def do_GET(self):
         if self.path == '/api/businesses':
+            # Lectura pública: no requiere sesión (solo muestra IDs/nombres)
             businesses = read_businesses()
             self._send_json({'success': True, 'businesses': businesses})
+        elif self.path == '/api/session':
+            # El frontend puede consultar si hay sesión activa
+            session_token = _get_session_cookie(self.headers)
+            self._send_json({'authenticated': _is_valid_session(session_token)})
         else:
             super().do_GET()
-    
-    def do_POST(self):
-        token = self.headers.get('X-Admin-Token', '')
-        if token != os.environ.get('FIDELUP_ADMIN_TOKEN', 'admin123'):
-            self._send_json({'success': False, 'error': 'Non autorizzato'}, 401)
-            return
 
+    def do_POST(self):
         content_length = int(self.headers.get('Content-Length', 0))
         body = self.rfile.read(content_length).decode('utf-8')
-        
+
+        # ── Endpoint público: login ───────────────────────────────────────────
+        if self.path == '/api/login':
+            try:
+                data = json.loads(body) if body else {}
+            except json.JSONDecodeError:
+                self._send_json({'success': False, 'error': 'JSON non valido'}, 400)
+                return
+
+            username = data.get('username', '')
+            password = data.get('password', '')
+
+            # Comparación segura en tiempo constante para evitar timing attacks
+            user_ok = secrets.compare_digest(username, FIDELUP_ADMIN_USER)
+            pass_ok = secrets.compare_digest(password, FIDELUP_ADMIN_TOKEN)
+
+            if user_ok and pass_ok:
+                session_token = _create_session()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header(
+                    'Set-Cookie',
+                    f'session={session_token}; HttpOnly; SameSite=Strict; Path=/; Max-Age={SESSION_TTL}'
+                )
+                self._cors_headers()
+                self.end_headers()
+                self.wfile.write(json.dumps({'success': True}).encode('utf-8'))
+            else:
+                self._send_json({'success': False, 'error': 'Credenziali non valide'}, 401)
+            return
+
+        # ── Endpoint público: logout ──────────────────────────────────────────
+        if self.path == '/api/logout':
+            session_token = _get_session_cookie(self.headers)
+            _revoke_session(session_token)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header(
+                'Set-Cookie',
+                'session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'
+            )
+            self._cors_headers()
+            self.end_headers()
+            self.wfile.write(json.dumps({'success': True}).encode('utf-8'))
+            return
+
+        # ── Rutas protegidas: verificar sesión ────────────────────────────────
+        session_token = _get_session_cookie(self.headers)
+        if not _is_valid_session(session_token):
+            self._send_json({'success': False, 'error': 'Non autorizzato. Effettua il login.'}, 401)
+            return
+
         try:
-            data = json.loads(body)
+            data = json.loads(body) if body else {}
         except json.JSONDecodeError:
             self._send_json({'success': False, 'error': 'JSON non valido'}, 400)
             return
-        
+
         if self.path == '/api/businesses/add':
             result = add_business(data)
             self._send_json(result)
         elif self.path == '/api/businesses/update':
             biz_id = data.get('id', '')
             delete_business(biz_id)  # Removemos el viejo
-            result = add_business(data) # Insertamos el nuevo
+            result = add_business(data)  # Insertamos el nuevo
             result['message'] = f"🔄 Attività '{data['name']}' aggiornata con successo."
             self._send_json(result)
         elif self.path == '/api/businesses/delete':
@@ -241,28 +365,21 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json(result)
         else:
             self._send_json({'success': False, 'error': 'Endpoint non trovato'}, 404)
-    
+
     def _send_json(self, data, status=200):
         self.send_response(status)
         self.send_header('Content-Type', 'application/json')
-        self.send_header('Access-Control-Allow-Origin', '*')
+        self._cors_headers()
         self.end_headers()
         self.wfile.write(json.dumps(data, ensure_ascii=False).encode('utf-8'))
-    
-    def do_OPTIONS(self):
-        self.send_response(200)
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
-        self.end_headers()
-    
+
     def log_message(self, format, *args):
-        print(f"  [{self.log_date_time_string()}] {format%args}")
+        print(f"  [{self.log_date_time_string()}] {format % args}")
 
 
 if __name__ == '__main__':
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    
+
     with socketserver.TCPServer(("", PORT), AdminHandler) as httpd:
         print(f"""
 ╔══════════════════════════════════════════════════╗
@@ -270,6 +387,8 @@ if __name__ == '__main__':
 ║──────────────────────────────────────────────────║
 ║  Pannello: http://localhost:{PORT}/admin.html     ║
 ║  API:      http://localhost:{PORT}/api/businesses  ║
+║  Usuario:  {FIDELUP_ADMIN_USER:<38}║
+║  Sesión:   cookie HttpOnly · TTL {SESSION_TTL // 3600}h             ║
 ╚══════════════════════════════════════════════════╝
 """)
         try:
