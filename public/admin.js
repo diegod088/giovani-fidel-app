@@ -127,19 +127,20 @@ async function handleUnauthorized() {
     await showLoginScreen();
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
 
-    // ═════════════════ VERIFICA SESSIONE ═════════════════
-    try {
-        const sessionRes = await fetch('/api/session', { credentials: 'include' });
-        const sessionData = await sessionRes.json();
-        if (!sessionData.authenticated) {
+    // ═════════════════ VERIFICA SESSIONE (In Background) ═════════════════
+    (async function checkSession() {
+        try {
+            const sessionRes = await fetch('/api/session', { credentials: 'include' });
+            const sessionData = await sessionRes.json();
+            if (!sessionData.authenticated) {
+                await showLoginScreen();
+            }
+        } catch {
             await showLoginScreen();
         }
-    } catch {
-        // Si el servidor no responde, mostrar login igualmente
-        await showLoginScreen();
-    }
+    })();
 
     // ═══════════════ NAVIGAZIONE TAB ═══════════════
     const navItems = document.querySelectorAll('.nav-item[data-tab]');
