@@ -10,7 +10,7 @@
 
 // ── WEBHOOK MAESTRO (Google Apps Script Único) ────────────────────
 // Copia aquí la URL de tu único Google Apps Script.
-window.FIDELUP_MASTER_WEBHOOK = 'https://script.google.com/macros/s/AKfycbzpIu-qvmLel8hIfw-89pY__LG0w-ljW00cfs-Ek_9HwIW3Kk5Y07LRM7SQA582S1uf/exec';
+window.FIDELUP_MASTER_WEBHOOK = 'https://script.google.com/macros/s/AKfycbyT7X1VFb9vURF6R-V7to4PbLt2FOCjHEDjQK9A2RLCdfDgGCiKMmeFMaIVLnt_Jtjd/exec';
 
 window.FIDELUP_BUSINESSES = {
 
