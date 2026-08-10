@@ -515,7 +515,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('exportBackupBtn')?.addEventListener('click', () => {
         const a = document.createElement('a');
         a.href = '/fidelup-config.js';
-        a.download = \`fidelup-config-backup-\${new Date().toISOString().slice(0,10)}.js\`;
+        a.download = `fidelup-config-backup-\${new Date().toISOString().slice(0,10)}.js`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
