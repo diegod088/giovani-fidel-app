@@ -520,3 +520,36 @@ function enrollInLoopyLoyalty(data) {
   }
   return null;
 }
+
+// ────────────────────────────────────────────────────────────
+// UTILITÀ: Pre-crea le schede per un negocio
+// Esegui questa funzione una volta dal menu Run di Apps Script
+// dopo aver creato un nuovo negocio nel pannello admin.
+// ────────────────────────────────────────────────────────────
+function initBusinessSheets() {
+  // ← Lista dei negozioId da inizializzare
+  const negocios = ['pepejesi'];
+
+  const ruletaHeaders  = ['Timestamp','Nome','Cognome','Email','Telefono','Premio','Codice Coupon','Business'];
+  const offertaHeaders = ['Timestamp','Nome','Cognome','Email','Telefono','Codice Regalo','Business'];
+  const clubHeaders    = ['Timestamp','Nome','Cognome','Email','Telefono','Data Nascita','Numero Membro','Business'];
+
+  negocios.forEach(id => {
+    // Ruleta
+    const sr = getBusinessSheet(id, 'ruleta');
+    ensureHeaders(sr, ruletaHeaders);
+
+    // Offerta
+    const so = getBusinessSheet(id, 'offerta');
+    ensureHeaders(so, offertaHeaders);
+
+    // Club
+    const sc = getBusinessSheet(id, 'club');
+    ensureHeaders(sc, clubHeaders);
+
+    Logger.log(`[FidelUp] Schede inizializzate per: ${id}`);
+  });
+
+  SpreadsheetApp.flush();
+  Logger.log('[FidelUp] initBusinessSheets completato.');
+}

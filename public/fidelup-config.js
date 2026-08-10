@@ -268,6 +268,77 @@ window.FIDELUP_BUSINESSES = {
         ]
     },
 
+// ──────────────────────────────────────────────────
+    // NEGOCIO: PEPE MODA
+    // URL del cliente: index.html?negocio=pepejesi
+    // Dashboard:       dashboard.html?negocio=pepejesi
+    // ──────────────────────────────────────────────────
+    pepejesi: {
+        // — Identità dell'attività —
+        id: "pepejesi",
+        name: "PEPE MODA",
+        subtitle: "PROGRAMMA FEDELTÀ",
+        logo: "P",
+        category: "boutique",
+
+        // — Accesso al Dashboard —
+        dashboardKey: "PEPEMODA2026",
+
+        // — Colori dell'attività —
+        colors: {
+            primary: "#ec8be8",
+            secondary: "#f4d596",
+            background: "#fdfbf9",
+            text: "#1e1a17"
+        },
+
+        // — Servizi Attivi —
+        features: { ruleta: true, offerta: true, club: false },
+
+        // — Webhook (Maestro Global — no requiere configuración por negocio) —
+        webhooks: {
+            googleSheets: "https://script.google.com/macros/s/AKfycbyT7X1VFb9vURF6R-V7to4PbLt2FOCjHEDjQK9A2RLCdfDgGCiKMmeFMaIVLnt_Jtjd/exec"
+        },
+
+        // — Ruota: premi —
+        ruleta: {
+            prizes: [
+                { text: "10% Sconto" },
+                { text: "Taglio Gratis" },
+                { text: "10% Sconto" },
+                { text: "Barba Gratis" },
+                { text: "10% Sconto" },
+                { text: "Taglio Gratis" },
+                { text: "10% Sconto" },
+                { text: "Barba Gratis" }
+            ],
+            winningPrizeIndex: 1,
+            couponPrefix: "PEPEJESI",
+            couponDescription: "Mostra questo codice per riscattare il tuo premio.",
+            enableAntiAbuse: true
+        },
+
+        // — Offerta di Benvenuto —
+        offerta: {
+            prizeName: "Regalo di Benvenuto",
+            prizeDescription: "Valido per 30 giorni.",
+            codePrefix: "BENVENUTO"
+        },
+
+        // — Club Fedeltà —
+        club: {
+            memberPrefix: "P",
+            benefits: ["Sconti  riservati", "Vantaggi esclusivi", "Promozioni e offerte riservate"]
+        },
+
+        // — Mascotte (messaggi di benvenuto) —
+        mascotQuotes: [
+            "Benvenuto nel nostro programma fedeltà! 🎉",
+            "Gira la ruota e vinci premi incredibili! 🎁",
+            "Grazie per la tua fedeltà! ⭐"
+        ]
+    },
+
     // ──────────────────────────────────────────────────
     // ➕ AGGIUNGERE NUOVO NEGOCIO: Copia uno dei blocchi
     //    sopra e incolla qui sotto con un nuovo 'id'
