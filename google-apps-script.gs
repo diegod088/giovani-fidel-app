@@ -38,7 +38,7 @@ function requireProp(key) {
 }
 
 const CONFIG = {
-  SHEET_ID:          requireProp('SHEET_ID'),
+  SHEET_ID:          props.getProperty('SHEET_ID') || '12VjraC0gjw9xgpGewKBpo-qpAvO447jETd-rKf1tOcw',
   LOOPY_API_KEY:     props.getProperty('LOOPY_API_KEY') || '',
   LOOPY_CAMPAIGN_ID: props.getProperty('LOOPY_CAMPAIGN_ID') || '',
   LOG_SHEET:         'debug_log',

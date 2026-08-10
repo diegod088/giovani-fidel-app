@@ -10,8 +10,7 @@
 
 // ── WEBHOOK MAESTRO (Google Apps Script Único) ────────────────────
 // Copia aquí la URL de tu único Google Apps Script.
-// Todos los negocios enviarán sus datos a esta misma URL.
-window.FIDELUP_MASTER_WEBHOOK = 'https://script.google.com/macros/s/AKfycbyT7X1VFb9vURF6R-V7to4PbLt2FOCjHEDjQK9A2RLCdfDgGCiKMmeFMaIVLnt_Jtjd/exec';
+window.FIDELUP_MASTER_WEBHOOK = 'https://script.google.com/macros/s/AKfycbzpIu-qvmLel8hIfw-89pY__LG0w-ljW00cfs-Ek_9HwIW3Kk5Y07LRM7SQA582S1uf/exec';
 
 window.FIDELUP_BUSINESSES = {
 
@@ -195,6 +194,77 @@ window.FIDELUP_BUSINESSES = {
             'Lo stile è il tuo superpotere! 👗',
             'Clienti fedeli, premi esclusivi! ✨',
             'Gira la ruota per sorprese fashion! 🎁'
+        ]
+    },
+
+// ──────────────────────────────────────────────────
+    // NEGOCIO: RISTORANTE TEST
+    // URL del cliente: index.html?negocio=testrestaurante
+    // Dashboard:       dashboard.html?negocio=testrestaurante
+    // ──────────────────────────────────────────────────
+    testrestaurante: {
+        // — Identità dell'attività —
+        id: "testrestaurante",
+        name: "Ristorante Test",
+        subtitle: "PROGRAMMA FEDELTÀ",
+        logo: "R",
+        category: "restaurant",
+
+        // — Accesso al Dashboard —
+        dashboardKey: "TEST2024",
+
+        // — Colori dell'attività —
+        colors: {
+            primary: "#2E7D32",
+            secondary: "#1A1A1A",
+            background: "#FFFFFF",
+            text: "#1A1A1A"
+        },
+
+        // — Servizi Attivi —
+        features: { ruleta: true, offerta: true, club: true },
+
+        // — Webhook (Maestro Global — no requiere configuración por negocio) —
+        webhooks: {
+            googleSheets: "https://script.google.com/macros/s/AKfycbzpIu-qvmLel8hIfw-89pY__LG0w-ljW00cfs-Ek_9HwIW3Kk5Y07LRM7SQA582S1uf/exec"
+        },
+
+        // — Ruota: premi —
+        ruleta: {
+            prizes: [
+                { text: "10% Sconto" },
+                { text: "Cena Gratis", isPremium: true },
+                { text: "10% Sconto" },
+                { text: "Dessert Gratis", isPremium: true },
+                { text: "10% Sconto" },
+                { text: "Cena Gratis", isPremium: true },
+                { text: "10% Sconto" },
+                { text: "Dessert Gratis", isPremium: true }
+            ],
+            winningPrizeIndex: 1,
+            couponPrefix: "REST",
+            couponDescription: "Mostra questo codice per riscattare il tuo premio.",
+            enableAntiAbuse: true
+        },
+
+        // — Offerta di Benvenuto —
+        offerta: {
+            prizeName: "Regalo di Benvenuto",
+            prizeDescription: "Valido per 30 giorni.",
+            codePrefix: "BENVENUTO"
+        },
+
+        // — Club Fedeltà —
+        club: {
+            memberPrefix: "R",
+            benefits: ["Sconto 10%", "Priorità prenotazioni"]
+        },
+
+        // — Mascotte (messaggi di benvenuto) —
+        mascotQuotes: [
+            "Benvenuto!",
+            "Gira e vinci!",
+            "Grazie!"
         ]
     },
 

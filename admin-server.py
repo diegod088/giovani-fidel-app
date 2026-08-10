@@ -168,30 +168,33 @@ def read_businesses():
     with open(CONFIG_FILE, 'r', encoding='utf-8') as f:
         content = f.read()
 
-    businesses = []
-    biz_block = re.search(r'window\.FIDELUP_BUSINESSES\s*=\s*\{(.+?)\n\};', content, re.DOTALL)
+    biz_block = re.search(r'window\.FIDELUP_BUSINESSES\s*=\s*(\{.+?\n\};)', content, re.DOTALL)
     if not biz_block:
         return []
 
     block_text = biz_block.group(1)
 
-    # Acepta tanto comillas simples (formato antiguo) como dobles (formato seguro nuevo)
-    biz_pattern = re.finditer(
-        r"(\w+):\s*\{\s*"
-        r"(?:[^}]*?)"
-        r'id:\s*[\'"]([^\'"]+)[\'"]\s*,'
-        r'\s*name:\s*[\'"]([^\'"]+)[\'"]\s*,'
-        r"(?:[^}]*?)"
-        r'category:\s*[\'"]([^\'"]+)[\'"]',
-        block_text, re.DOTALL
-    )
+    keys = re.findall(r'\n    ([a-zA-Z0-9_-]+):\s*\{', block_text)
+    businesses = []
 
-    for match in biz_pattern:
+    for k in keys:
+        pattern = r'\b' + re.escape(k) + r':\s*\{(.*?)(?=\n\s*[a-zA-Z0-9_-]+:\s*\{|\n\};)'
+        m = re.search(pattern, block_text, re.DOTALL)
+        chunk = m.group(1) if m else ""
+
+        id_m = re.search(r'id:\s*[\'"]([^\'"]+)[\'"]', chunk)
+        name_m = re.search(r'name:\s*[\'"]([^\'"]+)[\'"]', chunk)
+        cat_m = re.search(r'category:\s*[\'"]([^\'"]+)[\'"]', chunk)
+
+        biz_id = id_m.group(1) if id_m else k
+        biz_name = name_m.group(1) if name_m else k
+        biz_cat = cat_m.group(1) if cat_m else 'general'
+
         businesses.append({
-            'key':      match.group(1),
-            'id':       match.group(2),
-            'name':     match.group(3),
-            'category': match.group(4),
+            'key':      k,
+            'id':       biz_id,
+            'name':     biz_name,
+            'category': biz_cat,
         })
 
     return businesses
@@ -325,7 +328,6 @@ def add_business(data):
     marker = "    // ──────────────────────────────────────────────────\n    // ➕ AGGIUNGERE NUOVO NEGOCIO"
     
     if marker in content:
-        import re
         content = re.sub(r'\}\s*(' + re.escape(marker) + r')', r'},\n\n    \1', content)
         content = content.replace(marker, new_block.strip() + '\n\n' + marker)
     else:
@@ -405,6 +407,18 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
             # El frontend puede consultar si hay sesión activa
             session_token = _get_session_cookie(self.headers)
             self._send_json({'authenticated': _is_valid_session(session_token)})
+        elif self.path == '/api/webhook-url':
+            # Devuelve el webhook maestro de fidelup-config.js o env
+            url = FIDELUP_MASTER_WEBHOOK
+            if not url:
+                try:
+                    with open(CONFIG_FILE, 'r', encoding='utf-8') as f:
+                        m = re.search(r"window\.FIDELUP_MASTER_WEBHOOK\s*=\s*['\"]([^'\"]+)['\"]", f.read())
+                        if m and m.group(1) != 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT_MASTER':
+                            url = m.group(1)
+                except Exception:
+                    pass
+            self._send_json({'success': True, 'url': url or ''})
         else:
             super().do_GET()
 
@@ -469,40 +483,42 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json({'success': False, 'error': 'JSON non valido'}, 400)
             return
 
-        if self.path == '/api/businesses/add':
-            result = add_business(data)
-            self._send_json(result)
-        elif self.path == '/api/businesses/update':
-            biz_id = data.get('id', '')
-            delete_business(biz_id)  # Removemos el viejo
-            result = add_business(data)  # Insertamos el nuevo
-            result['message'] = f"🔄 Attività '{data['name']}' aggiornata con successo."
-            self._send_json(result)
-        elif self.path == '/api/businesses/delete':
-            biz_id = data.get('id', '')
-            result = delete_business(biz_id)
-            self._send_json(result)
-        elif self.path == '/api/test-webhook':
-            import urllib.request
-            import urllib.error
-            url = data.get('url', '').strip()
-            if not url.startswith('https://script.google.com/'):
-                self._send_json({'success': False, 'error': "L'URL deve iniziare con https://script.google.com/"})
-                return
-            try:
-                req = urllib.request.Request(url, headers={'User-Agent': 'FidelUp Admin'})
-                with urllib.request.urlopen(req, timeout=8) as response:
-                    # Google Scripts suele hacer redirecciones y devolver 200
-                    if response.status == 200:
-                        self._send_json({'success': True, 'message': '✅ Webhook connesso e funzionante!'})
-                    else:
-                        self._send_json({'success': False, 'error': f'Codice inatteso: {response.status}'})
-            except urllib.error.URLError as e:
-                self._send_json({'success': False, 'error': f'Errore di connessione: {str(e.reason)}'})
-            except Exception as e:
-                self._send_json({'success': False, 'error': f'Errore imprevisto: {str(e)}'})
-        else:
-            self._send_json({'success': False, 'error': 'Endpoint non trovato'}, 404)
+        try:
+            if self.path == '/api/businesses/add':
+                result = add_business(data)
+                self._send_json(result)
+            elif self.path == '/api/businesses/update':
+                biz_id = data.get('id', '')
+                delete_business(biz_id)  # Removemos el viejo
+                result = add_business(data)  # Insertamos el nuevo
+                result['message'] = f"🔄 Attività '{data['name']}' aggiornata con successo."
+                self._send_json(result)
+            elif self.path == '/api/businesses/delete':
+                biz_id = data.get('id', '')
+                result = delete_business(biz_id)
+                self._send_json(result)
+            elif self.path == '/api/test-webhook':
+                import urllib.request
+                import urllib.error
+                url = data.get('url', '').strip()
+                if not url.startswith('https://script.google.com/'):
+                    self._send_json({'success': False, 'error': "L'URL deve iniziare con https://script.google.com/"})
+                    return
+                try:
+                    req = urllib.request.Request(url, headers={'User-Agent': 'FidelUp Admin'})
+                    with urllib.request.urlopen(req, timeout=8) as response:
+                        if response.status == 200:
+                            self._send_json({'success': True, 'message': '✅ Webhook connesso e funzionante!'})
+                        else:
+                            self._send_json({'success': False, 'error': f'Codice inatteso: {response.status}'})
+                except urllib.error.URLError as e:
+                    self._send_json({'success': False, 'error': f'Errore di connessione: {str(e.reason)}'})
+                except Exception as e:
+                    self._send_json({'success': False, 'error': f'Errore imprevisto: {str(e)}'})
+            else:
+                self._send_json({'success': False, 'error': 'Endpoint non trovato'}, 404)
+        except Exception as e:
+            self._send_json({'success': False, 'error': f'Errore interno del server: {str(e)}'}, 500)
 
     def _send_json(self, data, status=200):
         self.send_response(status)
@@ -515,10 +531,14 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
         print(f"  [{self.log_date_time_string()}] {format % args}")
 
 
+class ReusableTCPServer(socketserver.TCPServer):
+    allow_reuse_address = True
+
+
 if __name__ == '__main__':
     os.chdir(PUBLIC_DIR)
 
-    with socketserver.TCPServer(("", PORT), AdminHandler) as httpd:
+    with ReusableTCPServer(("", PORT), AdminHandler) as httpd:
         print(f"""
 ╔══════════════════════════════════════════════════╗
 ║         🚀 FidelUp Admin Server                  ║

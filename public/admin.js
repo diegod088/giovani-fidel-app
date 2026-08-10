@@ -232,27 +232,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     let editingBizId = null;
 
     // ═══════════════ ESTADO WEBHOOK MAESTRO ═══════════════
-    // Mostrar el Webhook Maestro en el recuadro informativo del formulario.
-    (function showMasterWebhookStatus() {
+    // Carga la URL del Webhook Maestro desde el servidor.
+    (async function showMasterWebhookStatus() {
         const el = document.getElementById('webhookStatusUrl');
-        if (!el) return;
-        
-        const url = window.FIDELUP_MASTER_WEBHOOK || '';
         const box = document.getElementById('webhookStatusBox');
-        
+        if (!el) return;
+
+        // Primero intentar desde window (ya cargado por fidelup-config.js)
+        const url = window.FIDELUP_MASTER_WEBHOOK || '';
+
         if (url && url !== 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT_MASTER') {
             el.textContent = url;
             if (box) box.style.background = '#f0faf0';
         } else {
-            el.textContent = '⚠️ Non configurato. Modifica fidelup-config.js e imposta FIDELUP_MASTER_WEBHOOK.';
-            el.style.color = '#b71c1c';
-            if (box) { box.style.background = '#fff3f3'; box.style.borderColor = '#f44336'; }
-            const icon = box ? box.querySelector('span') : null;
-            if (icon) icon.textContent = '⚠️';
-            const title = box ? box.querySelector('div > div:first-child') : null;
-            if (title) {
-                title.textContent = 'Webhook Maestro Non Configurato';
-                title.style.color = '#b71c1c';
+            // Intentar leerla del API
+            try {
+                const res = await fetch('/api/webhook-url');
+                const data = await res.json();
+                if (data.url) {
+                    el.textContent = data.url;
+                    if (box) box.style.background = '#f0faf0';
+                } else {
+                    el.textContent = '⚠️ Non configurato. Modifica fidelup-config.js.';
+                    el.style.color = '#b71c1c';
+                }
+            } catch {
+                el.textContent = url || '⚠️ Non configurato.';
+                el.style.color = url ? '' : '#b71c1c';
             }
         }
     })();
@@ -547,8 +553,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('bizCategory').value = biz.category || 'barbershop';
             document.getElementById('bizDashboardKey').value = biz.dashboardKey || '';
             
-            const webhook = biz.webhooks?.googleSheets || '';
-            document.getElementById('bizWebhook').value = webhook === 'INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT' ? '' : webhook;
+            const webhook = (biz.webhooks?.googleSheets || '');
+            // Note: bizWebhook field removed – webhook is now global/master
             
             if (biz.colors) {
                 document.getElementById('colorPrimary').value = biz.colors.primary;
