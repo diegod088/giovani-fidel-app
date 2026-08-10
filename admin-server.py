@@ -394,21 +394,21 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        # ── Strip query strings (cache busting) ──────────────────────────────
+        path = self.path.split('?')[0]
+
         # ── Defensa en profundidad: Bloquear paths inseguros ──────────────────
-        if '..' in self.path or '/.' in self.path:
+        if '..' in path or '/.' in path:
             self.send_error(403, "Access denied: dotfiles and directory traversals are blocked.")
             return
 
-        if self.path == '/api/businesses':
-            # Lectura pública: no requiere sesión (solo muestra IDs/nombres)
+        if path == '/api/businesses':
             businesses = read_businesses()
             self._send_json({'success': True, 'businesses': businesses})
-        elif self.path == '/api/session':
-            # El frontend puede consultar si hay sesión activa
+        elif path == '/api/session':
             session_token = _get_session_cookie(self.headers)
             self._send_json({'authenticated': _is_valid_session(session_token)})
-        elif self.path == '/api/webhook-url':
-            # Devuelve el webhook maestro de fidelup-config.js o env
+        elif path == '/api/webhook-url':
             url = FIDELUP_MASTER_WEBHOOK
             if not url:
                 try:
@@ -420,7 +420,45 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
                     pass
             self._send_json({'success': True, 'url': url or ''})
         else:
+            # Serve static files with no-cache headers
+            original_path = self.path
+            self.path = path  # remove query string before serving
+            # We hook send_response to inject no-cache headers
+            self._serve_static()
+            self.path = original_path
+
+    def _serve_static(self):
+        """Serve a static file with no-cache headers."""
+        import os as _os
+        # Resolve file path
+        file_path = self.translate_path(self.path)
+        if _os.path.isdir(file_path):
+            # Let parent handle directory listing
             super().do_GET()
+            return
+        try:
+            with open(file_path, 'rb') as f:
+                content = f.read()
+        except FileNotFoundError:
+            self.send_error(404, "File not found")
+            return
+        except PermissionError:
+            self.send_error(403, "Access denied")
+            return
+
+        import mimetypes
+        ctype, _ = mimetypes.guess_type(file_path)
+        if not ctype:
+            ctype = 'application/octet-stream'
+
+        self.send_response(200)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Length', str(len(content)))
+        self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+        self.send_header('Pragma', 'no-cache')
+        self.send_header('Expires', '0')
+        self.end_headers()
+        self.wfile.write(content)
 
     def do_POST(self):
         content_length = int(self.headers.get('Content-Length', 0))
